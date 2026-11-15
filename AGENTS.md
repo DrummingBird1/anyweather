@@ -15,13 +15,34 @@
 - If you have no access to the repository (a chat-only agent), return a unified diff or complete files, and list what the owner should verify.
 <!-- END core-rules -->
 
+## תיאור
+
+אפליקציית Android לתחזית מזג אוויר (חבילה `com.example.weatherapp`, שם הפרויקט ב-Gradle `WeatherApp`). `WeatherService` מוגדר מול OpenWeatherMap (`data/2.5/weather`), אבל אין עדיין חיבור שמשתמש בו: זה שלד שלא הושלם.
+
 ## סוג הפרויקט
 
-Gradle/Android
+Android, Kotlin, Jetpack Compose (Material 3), Gradle Kotlin DSL (AGP 8.5.0, Kotlin 2.0.20, compileSdk/targetSdk 34, minSdk 21). תלויות מוצהרות: Retrofit + Moshi, Coil, WorkManager, Accompanist.
 
 ## הרצה ובדיקות
 
-- לא תועד. להשלים כשחוזרים לעבוד על הפרויקט.
+- הרצה: Android Studio (Open על התיקייה) על אמולטור או מכשיר. אין `gradlew` ואין wrapper בריפו (`gradle/wrapper` ריק), ולכן בלי Gradle מותקן אי אפשר לבנות משורת פקודה. לא אומת.
+- כנראה לא מתקמפל כמו שהוא (מקריאת הקבצים, לא אומת בבנייה): `MainActivity.kt` מייבא `MainScreen` שאינו מוגדר בשום מקום; אין `app/src/main/res` ואילו המניפסט מפנה ל-`@string/app_name`, `@mipmap/ic_launcher` ו-`@style/Theme.WeatherApp`; ב-`build.gradle.kts` שבשורש יש `task clean(type: Delete)` (תחביר Groovy בקובץ `.kts`); `WeatherService` משתמש ב-`BuildConfig` בלי import ובלי ש-`buildFeatures.buildConfig` מופעל.
+- בדיקות: הוגדרו תלויות JUnit, Espresso ו-Compose, אבל אין אף קובץ בדיקה. לא אומת.
+
+## מבנה
+
+- `app/src/main/java/com/example/weatherapp/`: `MainActivity.kt`, `data/WeatherService.kt` (ממשק Retrofit ומודלי Moshi), `ui/Theme.kt` (רק `WeatherAppTheme`).
+- `app/build.gradle.kts`, `build.gradle.kts`, `settings.gradle.kts`. קובצי `*.metadata.json` לצד קבצי המקור הם מטא-דאטה של כלי היצירה ולא חלק מהבנייה (מקורם לא אומת).
+
+## מצב ופתוח (נכון ל-2026-11-15)
+
+- commit ייבוא יחיד; הצ'אט האחרון (2026-10-25) לא ערך ולא בנה דבר. סטטוס "paused (draft)".
+- פתוח: להחליט אם משלימים את השלד (מסך ראשי, `res`, חיבור Retrofit, בקשת מיקום) או בונים מחדש. עד אז לא מכריזים שהאפליקציה עובדת.
+
+## כללים לפרויקט
+
+- ב-`app/build.gradle.kts` יש placeholder למפתח OpenWeatherMap (`YOUR_API_KEY`). מפתח אמיתי לא נכנס לשום קובץ במעקב: רק `.env` או קובץ מקומי מוחרג מגיט.
+- לא מוסיפים wrapper ולא משדרגים AGP או Kotlin בלי החלטה.
 
 ## מצב הריפו
 
