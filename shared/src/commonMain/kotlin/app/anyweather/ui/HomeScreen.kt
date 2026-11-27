@@ -80,7 +80,17 @@ private fun ageText(seconds: Long): String = when {
 }
 
 @Composable
-fun HomeScreen(city: City, report: Report, now: String, ageSeconds: Long, loading: Boolean, actions: HomeActions) {
+fun HomeScreen(
+    city: City,
+    report: Report,
+    now: String,
+    ageSeconds: Long,
+    loading: Boolean,
+    actions: HomeActions,
+    /** Null outside the IMS area, or when no warnings service is set up. */
+    warnings: (@Composable () -> Unit)?,
+    warningsConfigured: Boolean,
+) {
     val weather = report.weather
     val today = dateOf(now)
     val conditions = nowConditions(report, now, ageSeconds)
@@ -105,6 +115,8 @@ fun HomeScreen(city: City, report: Report, now: String, ageSeconds: Long, loadin
         if (report.offline) {
             Notice("אין חיבור למקור התחזית. מוצגת התחזית השמורה האחרונה.")
         }
+        // Official warnings come before the app's own advice.
+        warnings?.invoke()
         advice?.cautions?.forEach { Notice(it) }
 
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -212,11 +224,17 @@ fun HomeScreen(city: City, report: Report, now: String, ageSeconds: Long, loadin
             }
         }
 
-        Text(
-            "האפליקציה עדיין לא מציגה אזהרות רשמיות. לאזהרות יש להתעדכן בשירות המטאורולוגי.",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White,
-        )
+        if (warnings == null) {
+            Text(
+                if (warningsConfigured) {
+                    "אזהרות רשמיות מוצגות לישראל בלבד. במקומות אחרים כדאי להתעדכן בשירות המטאורולוגי המקומי."
+                } else {
+                    "האפליקציה עדיין לא מציגה אזהרות רשמיות. לאזהרות יש להתעדכן בשירות המטאורולוגי."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White,
+            )
+        }
         TextButton(onClick = actions.about) { Text("מקורות, קרדיטים והגדרות", color = Color.White) }
     }
 }

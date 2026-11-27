@@ -11,4 +11,6 @@ class Platform(
     /** Asks for approximate location, requesting permission if needed. Null when refused or unavailable. */
     val locate: suspend () -> Coordinates?,
     val backHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit,
+    /** Address of the warnings Worker. Blank until one is deployed, and the app then says it shows no warnings. */
+    val warningsUrl: String = "",
 )

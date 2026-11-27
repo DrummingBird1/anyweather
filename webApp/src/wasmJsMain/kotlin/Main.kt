@@ -23,6 +23,13 @@ private fun requestPosition(found: (Double, Double) -> Unit, failed: () -> Unit)
         "{ enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 }) } }",
 )
 
+// Read from the page only. A URL parameter would let a crafted link show made-up warnings.
+private fun configuredWarningsUrl(): String = js(
+    "{ var meta = document.querySelector('meta[name=anyweather-warnings-url]'); " +
+        "if (meta && meta.content) return meta.content; " +
+        "return ['127.0.0.1', 'localhost'].includes(window.location.hostname) ? 'http://127.0.0.1:8787' : '' }",
+)
+
 private object BrowserStore : KeyValueStore {
     override fun get(key: String): String? = readItem(key)
     override fun put(key: String, value: String) = writeItem(key, value)
@@ -37,6 +44,6 @@ private suspend fun locate(): Coordinates? = suspendCancellableCoroutine { conti
 
 fun main() {
     // Browser history is not wired yet, so screens use their own back button.
-    val platform = Platform(BrowserStore, ::locate, backHandler = { _, _ -> })
+    val platform = Platform(BrowserStore, ::locate, backHandler = { _, _ -> }, warningsUrl = configuredWarningsUrl())
     ComposeViewport { App(platform) }
 }

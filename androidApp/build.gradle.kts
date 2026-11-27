@@ -17,8 +17,20 @@ android {
         versionName = "0.1.0"
     }
 
+    buildFeatures {
+        buildConfig = true
+    }
+
+    // The deployed Worker's https address goes in the anyweatherWarningsUrl Gradle property.
+    // Debug builds default to a Worker on this computer, reached with `adb reverse tcp:8787 tcp:8787`.
+    val warningsUrl = providers.gradleProperty("anyweatherWarningsUrl").orNull
+
     buildTypes {
+        debug {
+            buildConfigField("String", "WARNINGS_URL", "\"${warningsUrl ?: "http://127.0.0.1:8787"}\"")
+        }
         release {
+            buildConfigField("String", "WARNINGS_URL", "\"${warningsUrl.orEmpty()}\"")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }

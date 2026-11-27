@@ -33,14 +33,17 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.anyweather.data.Report
 import app.anyweather.data.Repository
+import app.anyweather.data.WarningsRepository
 import app.anyweather.data.coarse
 import app.anyweather.domain.City
 import app.anyweather.domain.Day
 import app.anyweather.domain.SkyKind
 import app.anyweather.domain.SkyPhase
 import app.anyweather.domain.dateOf
+import app.anyweather.domain.inImsArea
 import app.anyweather.domain.localIso
 import app.anyweather.domain.skyPhase
+import app.anyweather.domain.warningsState
 import app.anyweather.ui.AboutScreen
 import app.anyweather.ui.CitiesScreen
 import app.anyweather.ui.CompareScreen
@@ -48,6 +51,7 @@ import app.anyweather.ui.DayScreen
 import app.anyweather.ui.HomeActions
 import app.anyweather.ui.HomeScreen
 import app.anyweather.ui.LivingSky
+import app.anyweather.ui.WarningsSection
 import app.anyweather.ui.nowConditions
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
@@ -64,6 +68,8 @@ private sealed interface Screen {
 
 private fun epochSeconds() = Clock.System.now().epochSeconds
 
+private const val WARNINGS_REFRESH_MILLIS = 10 * 60_000L
+
 @Composable
 fun App(platform: Platform) {
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFFFD35C), onPrimary = Color(0xFF231A00)), typography = appTypography()) {
@@ -77,8 +83,12 @@ fun App(platform: Platform) {
 private fun Content(platform: Platform) {
     val repository = remember { Repository(platform.store, ::epochSeconds) }
     val geocoding = remember { GeocodingClient() }
+    val warningsRepository = remember {
+        platform.warningsUrl.takeIf { it.isNotBlank() }?.let { WarningsRepository(it, platform.store) }
+    }
     DisposableEffect(Unit) {
         onDispose {
+            warningsRepository?.close()
             repository.close()
             geocoding.close()
         }
@@ -97,6 +107,8 @@ private fun Content(platform: Platform) {
     var locating by remember { mutableStateOf(false) }
     var locationMessage by remember { mutableStateOf<String?>(null) }
     var handledRefresh by remember { mutableIntStateOf(0) }
+    var warningsSnapshot by remember { mutableStateOf(warningsRepository?.cached()) }
+    var warningsFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -120,6 +132,20 @@ private fun Content(platform: Platform) {
         }
         seconds = epochSeconds()
         loading = false
+    }
+
+    val warningsApply = warningsRepository != null && city?.let { inImsArea(it.latitude, it.longitude) } == true
+
+    // Warnings refresh on their own schedule, and with the refresh button.
+    LaunchedEffect(warningsApply, refreshCount) {
+        if (!warningsApply) return@LaunchedEffect
+        while (true) {
+            val fresh = warningsRepository?.fetch()
+            if (fresh != null) warningsSnapshot = fresh
+            warningsFailed = fresh == null
+            seconds = epochSeconds()
+            delay(WARNINGS_REFRESH_MILLIS)
+        }
     }
 
     fun pick(value: City) {
@@ -165,6 +191,10 @@ private fun Content(platform: Platform) {
     val conditions = current?.let { nowConditions(it, now, age) }
     val today = current?.weather?.days?.firstOrNull { it.date == dateOf(now) }
 
+    val offset = current?.weather?.utcOffsetSeconds ?: 7200
+    val warnings = if (warningsApply) warningsState(warningsSnapshot, warningsFailed, seconds) else null
+    val warningsContent: (@Composable () -> Unit)? = warnings?.let { state -> { WarningsSection(state, now, offset) } }
+
     Box(Modifier.fillMaxSize()) {
         LivingSky(
             kind = conditions?.kind ?: SkyKind.CLEAR,
@@ -194,6 +224,7 @@ private fun Content(platform: Platform) {
                             onBack = if (city == null) null else back,
                         )
                         Screen.About -> AboutScreen(
+                            showsWarnings = warningsRepository != null,
                             reduceMotion = reduceMotion,
                             onReduceMotion = {
                                 reduceMotion = it
@@ -213,8 +244,11 @@ private fun Content(platform: Platform) {
                                         about = { screen = Screen.About },
                                         day = { screen = Screen.DayDetail(it) },
                                     ),
+                                    warningsContent,
+                                    warningsConfigured = warningsRepository != null,
                                 )
                             } else if (failed) {
+                                warningsContent?.invoke()
                                 Text("לא הצלחנו לטעון תחזית. כדאי לבדוק את החיבור לרשת.", color = Color.White)
                                 TextButton(onClick = { refreshCount++ }) { Text("ניסיון נוסף") }
                                 TextButton(onClick = { screen = Screen.Cities }) { Text("בחירת עיר אחרת") }

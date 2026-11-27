@@ -267,7 +267,7 @@ fun DayScreen(day: Day, report: Report, today: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun AboutScreen(reduceMotion: Boolean, onReduceMotion: (Boolean) -> Unit, onBack: () -> Unit) {
+fun AboutScreen(showsWarnings: Boolean, reduceMotion: Boolean, onReduceMotion: (Boolean) -> Unit, onBack: () -> Unit) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ScreenHeader("מקורות והגדרות", onBack)
@@ -278,6 +278,15 @@ fun AboutScreen(reduceMotion: Boolean, onReduceMotion: (Boolean) -> Unit, onBack
             ) {
                 Text("הפחתת תנועה ברקע", Modifier.weight(1f), color = Color.White)
                 Switch(checked = reduceMotion, onCheckedChange = null)
+            }
+        }
+        if (showsWarnings) {
+            GlassCard(title = "אזהרות") {
+                Text(
+                    "מקור: השירות המטאורולוגי הישראלי. השמ״ט לא אחראי לאופן ההצגה באפליקציה ולא מתחייב לזמינות הנתונים. הנוסח הקובע הוא באתר השמ״ט.",
+                    color = Color.White,
+                )
+                TextButton(onClick = { uri.openUri(IMS_WARNINGS_URL) }) { Text("לאתר המקור", color = Accent) }
             }
         }
         listOf(

@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
             store = PreferencesStore(applicationContext),
             locate = ::locate,
             backHandler = { enabled, onBack -> BackHandler(enabled, onBack) },
+            warningsUrl = BuildConfig.WARNINGS_URL,
         )
         setContent { App(platform) }
     }
