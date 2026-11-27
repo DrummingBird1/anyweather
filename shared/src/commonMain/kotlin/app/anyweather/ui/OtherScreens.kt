@@ -86,7 +86,7 @@ fun CitiesScreen(
                 status = if (places.isEmpty()) "לא נמצאו תוצאות" else ""
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 status = "החיפוש נכשל. כדאי לבדוק את החיבור לרשת."
             }
         }
@@ -267,17 +267,32 @@ fun DayScreen(day: Day, report: Report, today: String, onBack: () -> Unit) {
 }
 
 @Composable
-fun AboutScreen(showsWarnings: Boolean, reduceMotion: Boolean, onReduceMotion: (Boolean) -> Unit, onBack: () -> Unit) {
+fun AboutScreen(
+    showsWarnings: Boolean,
+    systemReducesMotion: Boolean,
+    privacyUrl: String,
+    reduceMotion: Boolean,
+    onReduceMotion: (Boolean) -> Unit,
+    onBack: () -> Unit,
+) {
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ScreenHeader("מקורות והגדרות", onBack)
         GlassCard {
             Row(
-                Modifier.fillMaxWidth().toggleable(reduceMotion, role = Role.Switch, onValueChange = onReduceMotion),
+                Modifier.fillMaxWidth().toggleable(
+                    reduceMotion || systemReducesMotion,
+                    enabled = !systemReducesMotion,
+                    role = Role.Switch,
+                    onValueChange = onReduceMotion,
+                ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("הפחתת תנועה ברקע", Modifier.weight(1f), color = Color.White)
-                Switch(checked = reduceMotion, onCheckedChange = null)
+                Switch(checked = reduceMotion || systemReducesMotion, onCheckedChange = null, enabled = !systemReducesMotion)
+            }
+            if (systemReducesMotion) {
+                Text("התנועה כבויה לפי הגדרות המכשיר.", style = MaterialTheme.typography.bodySmall, color = Muted)
             }
         }
         if (showsWarnings) {
@@ -302,7 +317,16 @@ fun AboutScreen(showsWarnings: Boolean, reduceMotion: Boolean, onReduceMotion: (
             }
         }
         GlassCard(title = "פרטיות") {
-            Text("אין חשבון, פרסומות או איסוף נתוני שימוש. קואורדינטות מעוגלות נשלחות לספקי התחזית כדי לקבל תחזית. ערים ותחזיות נשמרות במכשיר בלבד.", color = Color.White)
+            Text(
+                "אין באפליקציה חשבון, פרסומות או כלי מדידה. כדי להביא נתונים, קואורדינטות מעוגלות נשלחות ל־Open-Meteo, ובמקומות בישראל גם ל־Hebcal. טקסט החיפוש נשלח ל־Open-Meteo." +
+                    (if (showsWarnings) " בקשת האזהרות לא כוללת מיקום." else "") +
+                    " כמו בכל גלישה, השרתים רואים את כתובת ה־IP. ערים ותחזיות נשמרות במכשיר.",
+                color = Color.White,
+            )
+            if (privacyUrl.isNotEmpty()) {
+                TextButton(onClick = { uri.openUri(privacyUrl) }) { Text("למדיניות הפרטיות", color = Accent) }
+            }
         }
+        LicencesCard()
     }
 }

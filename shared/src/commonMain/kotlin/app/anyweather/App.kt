@@ -127,7 +127,7 @@ private fun Content(platform: Platform) {
             report = repository.load(target, force)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             failed = true
         }
         seconds = epochSeconds()
@@ -170,7 +170,7 @@ private fun Content(platform: Platform) {
                 platform.locate()
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 null
             }
             locating = false
@@ -199,7 +199,7 @@ private fun Content(platform: Platform) {
         LivingSky(
             kind = conditions?.kind ?: SkyKind.CLEAR,
             phase = today?.let { skyPhase(now, it.sunrise, it.sunset) } ?: SkyPhase.NIGHT,
-            animate = !reduceMotion,
+            animate = !reduceMotion && !platform.systemReducesMotion,
             modifier = Modifier.fillMaxSize(),
         )
         // Each screen starts at the top.
@@ -225,6 +225,8 @@ private fun Content(platform: Platform) {
                         )
                         Screen.About -> AboutScreen(
                             showsWarnings = warningsRepository != null,
+                            systemReducesMotion = platform.systemReducesMotion,
+                            privacyUrl = platform.privacyUrl,
                             reduceMotion = reduceMotion,
                             onReduceMotion = {
                                 reduceMotion = it

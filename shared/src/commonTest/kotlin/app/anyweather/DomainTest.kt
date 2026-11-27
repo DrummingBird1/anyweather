@@ -5,6 +5,7 @@ import app.anyweather.data.coarse
 import app.anyweather.data.parseModels
 import app.anyweather.data.parseShabbat
 import app.anyweather.data.parseWeather
+import app.anyweather.data.showsShabbat
 import app.anyweather.domain.Agreement
 import app.anyweather.domain.Air
 import app.anyweather.domain.Current
@@ -23,6 +24,7 @@ import app.anyweather.domain.skyKind
 import app.anyweather.domain.skyPhase
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -149,6 +151,14 @@ class DomainTest {
         assertEquals("2026-11-27T15:55", times.candles)
         assertEquals("2026-11-28T17:16", times.havdalah)
         assertEquals("פרשת וישלח", times.parasha)
+    }
+
+    @Test
+    fun shabbatTimesFollowTheTimeZone() {
+        assertTrue(showsShabbat("Asia/Jerusalem"))
+        assertTrue(showsShabbat("Asia/Hebron"))
+        assertFalse(showsShabbat("Asia/Amman"))
+        assertFalse(showsShabbat("Europe/London"))
     }
 
     @Test

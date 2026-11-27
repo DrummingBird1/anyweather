@@ -30,6 +30,9 @@ private fun configuredWarningsUrl(): String = js(
         "return ['127.0.0.1', 'localhost'].includes(window.location.hostname) ? 'http://127.0.0.1:8787' : '' }",
 )
 
+private fun prefersReducedMotion(): Boolean =
+    js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
+
 private object BrowserStore : KeyValueStore {
     override fun get(key: String): String? = readItem(key)
     override fun put(key: String, value: String) = writeItem(key, value)
@@ -43,7 +46,13 @@ private suspend fun locate(): Coordinates? = suspendCancellableCoroutine { conti
 }
 
 fun main() {
-    // Browser history is not wired yet, so screens use their own back button.
-    val platform = Platform(BrowserStore, ::locate, backHandler = { _, _ -> }, warningsUrl = configuredWarningsUrl())
+    val platform = Platform(
+        BrowserStore,
+        ::locate,
+        backHandler = { enabled, onBack -> BrowserBackHandler(enabled, onBack) },
+        warningsUrl = configuredWarningsUrl(),
+        systemReducesMotion = prefersReducedMotion(),
+        privacyUrl = "privacy.html",
+    )
     ComposeViewport { App(platform) }
 }

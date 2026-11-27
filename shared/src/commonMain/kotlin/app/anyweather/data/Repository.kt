@@ -57,6 +57,9 @@ fun candleMinutes(latitude: Double, longitude: Double): Int {
     }
 }
 
+/** Open-Meteo names some places in Israel's area Asia/Hebron. */
+fun showsShabbat(timezone: String): Boolean = timezone == "Asia/Jerusalem" || timezone == "Asia/Hebron"
+
 private const val FRESH_SECONDS = 30 * 60L
 private const val TIMEOUT_MILLIS = 20_000L
 
@@ -92,6 +95,9 @@ class Repository(
         return runCatching { report(json.decodeFromString(Snapshot.serializer(), text)) }.getOrNull()
     }
 
+    // Network failures are caught as Throwable everywhere: in the browser Ktor throws kotlin.Error,
+    // which `catch (e: Exception)` misses, and an uncaught one freezes the whole app.
+
     /** Throws only when the main forecast fails and nothing is saved for this place. */
     suspend fun load(city: City, force: Boolean = false): Report {
         val saved = cached(city)
@@ -102,7 +108,7 @@ class Repository(
             // A full or blocked store must not hide a forecast that was just downloaded.
             runCatching { store.put(cacheKey(city), json.encodeToString(Snapshot.serializer(), snapshot)) }
             fresh
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             if (e is CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
             saved?.copy(offline = true) ?: throw IllegalStateException("forecast unavailable", e)
         }
@@ -138,8 +144,8 @@ class Repository(
                 "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" +
                 "&hourly=$HOURLY&daily=$DAILY",
         )
-        // Shabbat times are shown for places in Israel only.
-        val shabbat = if (parseWeather(weather).timezone == "Asia/Jerusalem") {
+        // Hebcal is always asked for Israel time.
+        val shabbat = if (showsShabbat(parseWeather(weather).timezone)) {
             optional(
                 "https://www.hebcal.com/shabbat?cfg=json&geo=pos&latitude=$lat&longitude=$lon" +
                     "&tzid=Asia/Jerusalem&M=on&b=${candleMinutes(lat, lon)}",
@@ -162,7 +168,7 @@ class Repository(
         null
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         null
     }
 

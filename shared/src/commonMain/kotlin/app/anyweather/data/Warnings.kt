@@ -73,7 +73,7 @@ class WarningsRepository(
         null
     } catch (e: CancellationException) {
         throw e
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         null
     }
 

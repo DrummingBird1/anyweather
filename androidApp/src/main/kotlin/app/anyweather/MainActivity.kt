@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -33,6 +34,8 @@ class MainActivity : ComponentActivity() {
             locate = ::locate,
             backHandler = { enabled, onBack -> BackHandler(enabled, onBack) },
             warningsUrl = BuildConfig.WARNINGS_URL,
+            systemReducesMotion =
+                Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f,
         )
         setContent { App(platform) }
     }

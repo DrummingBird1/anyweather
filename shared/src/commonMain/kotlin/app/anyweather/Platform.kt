@@ -13,4 +13,8 @@ class Platform(
     val backHandler: @Composable (enabled: Boolean, onBack: () -> Unit) -> Unit,
     /** Address of the warnings Worker. Blank until one is deployed, and the app then says it shows no warnings. */
     val warningsUrl: String = "",
+    /** True when the system asks apps to reduce animation. Read at startup. */
+    val systemReducesMotion: Boolean = false,
+    /** The full privacy policy. Blank where no published copy exists yet. */
+    val privacyUrl: String = "",
 )
