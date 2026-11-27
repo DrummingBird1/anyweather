@@ -17,32 +17,41 @@
 
 ## תיאור
 
-אפליקציית Android לתחזית מזג אוויר (חבילה `com.example.weatherapp`, שם הפרויקט ב-Gradle `WeatherApp`). `WeatherService` מוגדר מול OpenWeatherMap (`data/2.5/weather`), אבל אין עדיין חיבור שמשתמש בו: זה שלד שלא הושלם.
+AnyWeather: אפליקציית מזג אוויר חינמית בעברית לאנדרואיד ולווב. התוכנית המאושרת: `docs/PLAN.md`.
 
 ## סוג הפרויקט
 
-Android, Kotlin, Jetpack Compose (Material 3), Gradle Kotlin DSL (AGP 8.5.0, Kotlin 2.0.20, compileSdk/targetSdk 34, minSdk 21). תלויות מוצהרות: Retrofit + Moshi, Coil, WorkManager, Accompanist.
+Kotlin Multiplatform + Compose Multiplatform, ‏Gradle Kotlin DSL. הגרסאות ב־`gradle/libs.versions.toml`. ‏`compileSdk` 37, ‏`targetSdk` 36, ‏`minSdk` 26.
 
 ## הרצה ובדיקות
 
-- הרצה: Android Studio (Open על התיקייה) על אמולטור או מכשיר. אין `gradlew` ואין wrapper בריפו (`gradle/wrapper` ריק), ולכן בלי Gradle מותקן אי אפשר לבנות משורת פקודה. לא אומת.
-- כנראה לא מתקמפל כמו שהוא (מקריאת הקבצים, לא אומת בבנייה): `MainActivity.kt` מייבא `MainScreen` שאינו מוגדר בשום מקום; אין `app/src/main/res` ואילו המניפסט מפנה ל-`@string/app_name`, `@mipmap/ic_launcher` ו-`@style/Theme.WeatherApp`; ב-`build.gradle.kts` שבשורש יש `task clean(type: Delete)` (תחביר Groovy בקובץ `.kts`); `WeatherService` משתמש ב-`BuildConfig` בלי import ובלי ש-`buildFeatures.buildConfig` מופעל.
-- בדיקות: הוגדרו תלויות JUnit, Espresso ו-Compose, אבל אין אף קובץ בדיקה. לא אומת.
+נדרשים JDK 21 ו־Android SDK (נתיב ב־`local.properties`, לא בגיט).
+
+```bash
+./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug :webApp:wasmJsBrowserDistribution
+```
+
+- ווב: להריץ את תצורת `web` מ־`.claude/launch.json` (שרת סטטי על `127.0.0.1:8765`) אחרי `wasmJsBrowserDistribution`.
+- אנדרואיד: להתקין על אמולטור עם `adb -s <serial>`. ייתכן שמחובר גם טלפון אמיתי, ולא מתקינים עליו בלי בקשה.
 
 ## מבנה
 
-- `app/src/main/java/com/example/weatherapp/`: `MainActivity.kt`, `data/WeatherService.kt` (ממשק Retrofit ומודלי Moshi), `ui/Theme.kt` (רק `WeatherAppTheme`).
-- `app/build.gradle.kts`, `build.gradle.kts`, `settings.gradle.kts`. קובצי `*.metadata.json` לצד קבצי המקור הם מטא-דאטה של כלי היצירה ולא חלק מהבנייה (מקורם לא אומת).
+- `shared/`: לוגיקה ו־UI משותפים, גופנים ובדיקות.
+- `androidApp/`: מעטפת אנדרואיד.
+- `webApp/`: מעטפת ווב (wasmJs).
+- `docs/`: תוכנית, ממצאי שלבים ורישיונות. ‏`ASSETS.md`: רישום נכסים.
 
-## מצב ופתוח (נכון ל-2026-11-15)
+## מצב ופתוח
 
-- commit ייבוא יחיד; הצ'אט האחרון (2026-10-25) לא ערך ולא בנה דבר. סטטוס "paused (draft)".
-- פתוח: להחליט אם משלימים את השלד (מסך ראשי, `res`, חיבור Retrofit, בקשת מיקום) או בונים מחדש. עד אז לא מכריזים שהאפליקציה עובדת.
+- שלב 0 (אימות ושלד) הושלם: `docs/STAGE0.md`. המסך הקיים הוא אב־טיפוס חיפוש ולא האפליקציה.
+- הבא: שלב 1 (בחירת כיוון עיצוב ולוגו).
+- פתוח: `applicationId` סופי (כרגע placeholder), נוסח עדכני של תנאי השמ"ט, בדיקות ווב בטלפון אמיתי וב־Safari.
 
 ## כללים לפרויקט
 
-- ב-`app/build.gradle.kts` יש placeholder למפתח OpenWeatherMap (`YOUR_API_KEY`). מפתח אמיתי לא נכנס לשום קובץ במעקב: רק `.env` או קובץ מקומי מוחרג מגיט.
-- לא מוסיפים wrapper ולא משדרגים AGP או Kotlin בלי החלטה.
+- אין מפתחות API באפליקציה. אם יתווסף מפתח, הוא לא נכנס לקובץ במעקב.
+- כל נכס חדש נרשם ב־`ASSETS.md` עם מקור ורישיון.
+- בלי פרסומות ומנויים בלי החלטה: תנאי Open-Meteo החינמיים מתירים שימוש לא מסחרי בלבד.
 
 ## מצב הריפו
 

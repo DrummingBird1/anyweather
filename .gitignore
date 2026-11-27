@@ -58,3 +58,7 @@ Thumbs.db
 *.gguf
 *.ckpt
 # --- end shared block ---
+
+# local toolchain
+local.properties
+.kotlin/
