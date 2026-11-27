@@ -33,4 +33,6 @@ android {
 dependencies {
     implementation(project(":shared"))
     implementation(libs.activity.compose)
+    implementation(libs.core.ktx)
+    implementation(libs.coroutines.core)
 }

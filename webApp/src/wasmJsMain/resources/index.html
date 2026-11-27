@@ -4,9 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>AnyWeather</title>
-    <style>html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1d3a; }</style>
+    <meta name="description" content="מזג אוויר בעברית: כמה תחזיות ותשובה ברורה מה לעשות היום.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1d3a; }
+        #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font: 18px system-ui, sans-serif; z-index: -1; }
+    </style>
 </head>
 <body>
+<!-- Sits behind the app canvas, so it disappears once the first frame is drawn. -->
+<div id="loading">טוען את AnyWeather…</div>
 <script src="anyweather.js"></script>
 </body>
 </html>

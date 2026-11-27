@@ -1,8 +1,42 @@
+@file:OptIn(ExperimentalComposeUiApi::class, ExperimentalWasmJsInterop::class)
+
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import app.anyweather.App
+import app.anyweather.Coordinates
+import app.anyweather.Platform
+import app.anyweather.data.KeyValueStore
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.js.ExperimentalWasmJsInterop
 
-@OptIn(ExperimentalComposeUiApi::class)
+// localStorage can throw in private windows or when storage is blocked or full.
+private fun readItem(key: String): String? =
+    js("{ try { return window.localStorage.getItem('anyweather.' + key) } catch (e) { return null } }")
+
+private fun writeItem(key: String, value: String): Unit =
+    js("{ try { window.localStorage.setItem('anyweather.' + key, value) } catch (e) {} }")
+
+private fun requestPosition(found: (Double, Double) -> Unit, failed: () -> Unit): Unit = js(
+    "{ if (!navigator.geolocation) { failed() } else { navigator.geolocation.getCurrentPosition(" +
+        "p => found(p.coords.latitude, p.coords.longitude), () => failed(), " +
+        "{ enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 }) } }",
+)
+
+private object BrowserStore : KeyValueStore {
+    override fun get(key: String): String? = readItem(key)
+    override fun put(key: String, value: String) = writeItem(key, value)
+}
+
+private suspend fun locate(): Coordinates? = suspendCancellableCoroutine { continuation ->
+    requestPosition(
+        found = { latitude, longitude -> continuation.resume(Coordinates(latitude, longitude)) },
+        failed = { continuation.resume(null) },
+    )
+}
+
 fun main() {
-    ComposeViewport { App() }
+    // Browser history is not wired yet, so screens use their own back button.
+    val platform = Platform(BrowserStore, ::locate, backHandler = { _, _ -> })
+    ComposeViewport { App(platform) }
 }

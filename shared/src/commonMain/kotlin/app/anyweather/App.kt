@@ -1,108 +1,237 @@
 package app.anyweather
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import app.anyweather.data.Report
+import app.anyweather.data.Repository
+import app.anyweather.data.coarse
+import app.anyweather.domain.City
+import app.anyweather.domain.Day
+import app.anyweather.domain.SkyKind
+import app.anyweather.domain.SkyPhase
+import app.anyweather.domain.dateOf
+import app.anyweather.domain.localIso
+import app.anyweather.domain.skyPhase
+import app.anyweather.ui.AboutScreen
+import app.anyweather.ui.CitiesScreen
+import app.anyweather.ui.CompareScreen
+import app.anyweather.ui.DayScreen
+import app.anyweather.ui.HomeActions
+import app.anyweather.ui.HomeScreen
+import app.anyweather.ui.LivingSky
+import app.anyweather.ui.nowConditions
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
-/** Stage 0 prototype: checks Hebrew text, RTL layout, text input and networking on both targets. */
+private sealed interface Screen {
+    data object Home : Screen
+    data object Cities : Screen
+    data object Compare : Screen
+    data object About : Screen
+    data class DayDetail(val day: Day) : Screen
+}
+
+private fun epochSeconds() = Clock.System.now().epochSeconds
+
 @Composable
-fun App() {
-    MaterialTheme(colorScheme = darkColorScheme(), typography = appTypography()) {
+fun App(platform: Platform) {
+    MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFFFD35C), onPrimary = Color(0xFF231A00)), typography = appTypography()) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            SearchPrototype()
+            Content(platform)
         }
     }
 }
 
 @Composable
-private fun SearchPrototype() {
-    val client = remember { GeocodingClient() }
-    DisposableEffect(client) { onDispose { client.close() } }
+private fun Content(platform: Platform) {
+    val repository = remember { Repository(platform.store, ::epochSeconds) }
+    val geocoding = remember { GeocodingClient() }
+    DisposableEffect(Unit) {
+        onDispose {
+            repository.close()
+            geocoding.close()
+        }
+    }
     val scope = rememberCoroutineScope()
-    var query by remember { mutableStateOf("") }
-    var places by remember { mutableStateOf(emptyList<Place>()) }
-    var status by remember { mutableStateOf("") }
-    var running by remember { mutableStateOf<Job?>(null) }
 
-    fun search() {
-        val text = query.trim()
-        if (text.length < 2) return
-        running?.cancel()
-        running = scope.launch {
-            status = "מחפש…"
-            places = emptyList()
-            try {
-                places = client.search(text)
-                status = if (places.isEmpty()) "לא נמצאו תוצאות" else ""
+    var city by remember { mutableStateOf(repository.selected) }
+    var saved by remember { mutableStateOf(repository.savedCities) }
+    var screen by remember { mutableStateOf(if (city == null) Screen.Cities else Screen.Home) }
+    var report by remember { mutableStateOf<Report?>(city?.let(repository::cached)) }
+    var loading by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var refreshCount by remember { mutableIntStateOf(0) }
+    var seconds by remember { mutableStateOf(epochSeconds()) }
+    var reduceMotion by remember { mutableStateOf(repository.reduceMotion) }
+    var locating by remember { mutableStateOf(false) }
+    var locationMessage by remember { mutableStateOf<String?>(null) }
+    var handledRefresh by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(60_000)
+            seconds = epochSeconds()
+        }
+    }
+
+    LaunchedEffect(city, refreshCount) {
+        val target = city ?: return@LaunchedEffect
+        val force = refreshCount != handledRefresh
+        handledRefresh = refreshCount
+        loading = true
+        failed = false
+        try {
+            report = repository.load(target, force)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            failed = true
+        }
+        seconds = epochSeconds()
+        loading = false
+    }
+
+    fun pick(value: City) {
+        if (value != city) report = repository.cached(value)
+        city = value
+        repository.selected = value
+        // "My location" keeps a single entry that follows the latest fix. Searched places are
+        // matched in full, because different places can share a name and a district.
+        fun sameEntry(other: City) =
+            if (value.region.isEmpty()) other.region.isEmpty() && other.name == value.name else other == value
+        saved = if (saved.any(::sameEntry)) saved.map { if (sameEntry(it)) value else it } else saved + value
+        repository.savedCities = saved
+        locationMessage = null
+        screen = Screen.Home
+    }
+
+    fun useLocation() {
+        locating = true
+        locationMessage = null
+        scope.launch {
+            val found = try {
+                platform.locate()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                status = "החיפוש נכשל. כדאי לבדוק את החיבור לרשת."
+                null
+            }
+            locating = false
+            if (found == null) {
+                locationMessage = "לא התקבל מיקום. אפשר לחפש יישוב ידנית."
+            } else {
+                pick(City("המיקום שלי", "", coarse(found.latitude), coarse(found.longitude)))
             }
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFF0B1D3A), Color(0xFF1F4E79))))
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("AnyWeather", style = MaterialTheme.typography.headlineMedium, color = Color.White)
-        Text("תל אביב, 23°, לחות 65% (UV 4). עדכון אחרון: 20:30", color = Color.White)
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { Text("חיפוש יישוב") },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth(),
+    val back: () -> Unit = { screen = Screen.Home }
+    platform.backHandler(screen != Screen.Home && city != null, back)
+
+    val current = report
+    val now = localIso(seconds, current?.weather?.utcOffsetSeconds ?: 7200)
+    val age = if (current == null) 0L else (seconds - current.fetchedAt).coerceAtLeast(0)
+    val conditions = current?.let { nowConditions(it, now, age) }
+    val today = current?.weather?.days?.firstOrNull { it.date == dateOf(now) }
+
+    Box(Modifier.fillMaxSize()) {
+        LivingSky(
+            kind = conditions?.kind ?: SkyKind.CLEAR,
+            phase = today?.let { skyPhase(now, it.sunrise, it.sunset) } ?: SkyPhase.NIGHT,
+            animate = !reduceMotion,
+            modifier = Modifier.fillMaxSize(),
         )
-        Button(onClick = ::search) { Text("חיפוש") }
-        if (status.isNotEmpty()) Text(status, color = Color.White)
-        places.forEach { place ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp)) {
-                    Text(place.name, style = MaterialTheme.typography.titleMedium)
-                    Text(listOfNotNull(place.admin1, place.country).joinToString(", "))
+        // Each screen starts at the top.
+        key(screen) {
+            Column(
+                Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Column(Modifier.widthIn(max = 600.dp).fillMaxWidth().padding(16.dp)) {
+                    when (val shown = screen) {
+                        Screen.Cities -> CitiesScreen(
+                            saved = saved,
+                            geocoding = geocoding,
+                            locating = locating,
+                            locationMessage = locationMessage,
+                            onUseLocation = ::useLocation,
+                            onPick = ::pick,
+                            onRemove = { removed ->
+                                saved = saved - removed
+                                repository.savedCities = saved
+                            },
+                            onBack = if (city == null) null else back,
+                        )
+                        Screen.About -> AboutScreen(
+                            reduceMotion = reduceMotion,
+                            onReduceMotion = {
+                                reduceMotion = it
+                                repository.reduceMotion = it
+                            },
+                            onBack = back,
+                        )
+                        Screen.Home -> {
+                            val selected = city
+                            if (selected != null && current != null) {
+                                HomeScreen(
+                                    selected, current, now, age, loading,
+                                    HomeActions(
+                                        cities = { screen = Screen.Cities },
+                                        refresh = { refreshCount++ },
+                                        compare = { screen = Screen.Compare },
+                                        about = { screen = Screen.About },
+                                        day = { screen = Screen.DayDetail(it) },
+                                    ),
+                                )
+                            } else if (failed) {
+                                Text("לא הצלחנו לטעון תחזית. כדאי לבדוק את החיבור לרשת.", color = Color.White)
+                                TextButton(onClick = { refreshCount++ }) { Text("ניסיון נוסף") }
+                                TextButton(onClick = { screen = Screen.Cities }) { Text("בחירת עיר אחרת") }
+                            } else {
+                                CircularProgressIndicator(Modifier.padding(top = 80.dp))
+                                Text("טוען תחזית…", color = Color.White, modifier = Modifier.padding(top = 16.dp))
+                            }
+                        }
+                        Screen.Compare -> {
+                            val models = current?.models
+                            if (models != null) CompareScreen(models, now, back) else LaunchedEffect(Unit) { back() }
+                        }
+                        is Screen.DayDetail ->
+                            if (current != null) DayScreen(shown.day, current, dateOf(now), back) else LaunchedEffect(Unit) { back() }
+                    }
                 }
             }
         }
-        Text(
-            "מקור החיפוש: Open-Meteo. נתוני מיקום: GeoNames",
-            style = MaterialTheme.typography.bodySmall,
-            color = Color.White,
-        )
     }
 }
