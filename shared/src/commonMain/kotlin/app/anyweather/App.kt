@@ -1,5 +1,9 @@
 package app.anyweather
 
+import app.anyweather.ui.LocalTexts
+import app.anyweather.i18n.textsFor
+import app.anyweather.i18n.HebrewTexts
+import app.anyweather.i18n.Language
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,16 +76,28 @@ private const val WARNINGS_REFRESH_MILLIS = 10 * 60_000L
 
 @Composable
 fun App(platform: Platform) {
+    var choice by remember { mutableStateOf(platform.store.get("language")) }
+    val language = Language.resolve(choice, platform.systemLanguage)
+    val texts = textsFor(language)
+    LaunchedEffect(language) { platform.onLanguage(language) }
+
     MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFFFD35C), onPrimary = Color(0xFF231A00)), typography = appTypography()) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Content(platform)
+        val direction = if (language.rightToLeft) LayoutDirection.Rtl else LayoutDirection.Ltr
+        CompositionLocalProvider(LocalLayoutDirection provides direction, LocalTexts provides texts) {
+            Content(platform) { choice = it.code }
         }
     }
 }
 
 @Composable
-private fun Content(platform: Platform) {
+private fun Content(platform: Platform, onChooseLanguage: (Language) -> Unit) {
+    val texts = LocalTexts.current
+    val language = texts.language
     val repository = remember { Repository(platform.store, ::epochSeconds) }
+    fun chooseLanguage(value: Language) {
+        repository.language = value.code
+        onChooseLanguage(value)
+    }
     val geocoding = remember { GeocodingClient() }
     val warningsRepository = remember {
         platform.warningsUrl.takeIf { it.isNotBlank() }?.let { WarningsRepository(it, platform.store) }
@@ -105,10 +121,10 @@ private fun Content(platform: Platform) {
     var seconds by remember { mutableStateOf(epochSeconds()) }
     var reduceMotion by remember { mutableStateOf(repository.reduceMotion) }
     var locating by remember { mutableStateOf(false) }
-    var locationMessage by remember { mutableStateOf<String?>(null) }
+    var locationMissing by remember { mutableStateOf(false) }
     var handledRefresh by remember { mutableIntStateOf(0) }
-    var warningsSnapshot by remember { mutableStateOf(warningsRepository?.cached()) }
-    var warningsFailed by remember { mutableStateOf(false) }
+    var warningsSnapshot by remember(language) { mutableStateOf(warningsRepository?.cached(language)) }
+    var warningsFailed by remember(language) { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -137,10 +153,10 @@ private fun Content(platform: Platform) {
     val warningsApply = warningsRepository != null && city?.let { inImsArea(it.latitude, it.longitude) } == true
 
     // Warnings refresh on their own schedule, and with the refresh button.
-    LaunchedEffect(warningsApply, refreshCount) {
+    LaunchedEffect(warningsApply, refreshCount, language) {
         if (!warningsApply) return@LaunchedEffect
         while (true) {
-            val fresh = warningsRepository?.fetch()
+            val fresh = warningsRepository?.fetch(language)
             if (fresh != null) warningsSnapshot = fresh
             warningsFailed = fresh == null
             seconds = epochSeconds()
@@ -158,13 +174,13 @@ private fun Content(platform: Platform) {
             if (value.region.isEmpty()) other.region.isEmpty() && other.name == value.name else other == value
         saved = if (saved.any(::sameEntry)) saved.map { if (sameEntry(it)) value else it } else saved + value
         repository.savedCities = saved
-        locationMessage = null
+        locationMissing = false
         screen = Screen.Home
     }
 
     fun useLocation() {
         locating = true
-        locationMessage = null
+        locationMissing = false
         scope.launch {
             val found = try {
                 platform.locate()
@@ -175,9 +191,10 @@ private fun Content(platform: Platform) {
             }
             locating = false
             if (found == null) {
-                locationMessage = "לא התקבל מיקום. אפשר לחפש יישוב ידנית."
+                locationMissing = true
             } else {
-                pick(City("המיקום שלי", "", coarse(found.latitude), coarse(found.longitude)))
+                // Stored under one fixed name and shown in the current language.
+                pick(City(HebrewTexts.myLocation, "", coarse(found.latitude), coarse(found.longitude)))
             }
         }
     }
@@ -214,7 +231,8 @@ private fun Content(platform: Platform) {
                             saved = saved,
                             geocoding = geocoding,
                             locating = locating,
-                            locationMessage = locationMessage,
+                            locationMessage = if (locationMissing) texts.locationFailed else null,
+                            onChooseLanguage = ::chooseLanguage,
                             onUseLocation = ::useLocation,
                             onPick = ::pick,
                             onRemove = { removed ->
@@ -225,6 +243,7 @@ private fun Content(platform: Platform) {
                         )
                         Screen.About -> AboutScreen(
                             showsWarnings = warningsRepository != null,
+                            onChooseLanguage = ::chooseLanguage,
                             systemReducesMotion = platform.systemReducesMotion,
                             privacyUrl = platform.privacyUrl,
                             reduceMotion = reduceMotion,
@@ -251,12 +270,12 @@ private fun Content(platform: Platform) {
                                 )
                             } else if (failed) {
                                 warningsContent?.invoke()
-                                Text("לא הצלחנו לטעון תחזית. כדאי לבדוק את החיבור לרשת.", color = Color.White)
-                                TextButton(onClick = { refreshCount++ }) { Text("ניסיון נוסף") }
-                                TextButton(onClick = { screen = Screen.Cities }) { Text("בחירת עיר אחרת") }
+                                Text(texts.loadFailed, color = Color.White)
+                                TextButton(onClick = { refreshCount++ }) { Text(texts.retry) }
+                                TextButton(onClick = { screen = Screen.Cities }) { Text(texts.chooseOtherCity) }
                             } else {
                                 CircularProgressIndicator(Modifier.padding(top = 80.dp))
-                                Text("טוען תחזית…", color = Color.White, modifier = Modifier.padding(top = 16.dp))
+                                Text(texts.loadingForecast, color = Color.White, modifier = Modifier.padding(top = 16.dp))
                             }
                         }
                         Screen.Compare -> {

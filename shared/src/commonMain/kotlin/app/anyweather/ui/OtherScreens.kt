@@ -1,5 +1,9 @@
 package app.anyweather.ui
 
+import androidx.compose.material3.RadioButton
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.selectable
+import app.anyweather.i18n.Language
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,11 +64,13 @@ fun CitiesScreen(
     geocoding: GeocodingClient,
     locating: Boolean,
     locationMessage: String?,
+    onChooseLanguage: (Language) -> Unit,
     onUseLocation: () -> Unit,
     onPick: (City) -> Unit,
     onRemove: (City) -> Unit,
     onBack: (() -> Unit)?,
 ) {
+    val texts = LocalTexts.current
     val scope = rememberCoroutineScope()
     var query by remember { mutableStateOf("") }
     var places by remember { mutableStateOf(emptyList<Place>()) }
@@ -74,36 +80,41 @@ fun CitiesScreen(
     fun search() {
         val text = query.trim()
         if (text.length < 2) {
-            status = "יש להקליד לפחות שתי אותיות"
+            status = texts.typeTwoLetters
             return
         }
         running?.cancel()
         running = scope.launch {
-            status = "מחפש…"
+            status = texts.searching
             places = emptyList()
             try {
-                places = geocoding.search(text)
-                status = if (places.isEmpty()) "לא נמצאו תוצאות" else ""
+                places = geocoding.search(text, texts.language.code)
+                status = if (places.isEmpty()) texts.noResults else ""
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Throwable) {
-                status = "החיפוש נכשל. כדאי לבדוק את החיבור לרשת."
+                status = texts.searchFailed
             }
         }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader(if (onBack == null) "איפה נבדוק את מזג האוויר?" else "ערים", onBack)
+        // On the first screen the other language is one tap away.
+        if (onBack == null) {
+            val otherLanguage = Language.entries.first { it != texts.language }
+            TextButton(onClick = { onChooseLanguage(otherLanguage) }) { Text(otherLanguage.nativeName, color = Accent) }
+        }
+        ScreenHeader(if (onBack == null) texts.whereToCheck else texts.cities, onBack)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("חיפוש יישוב") },
+            label = { Text(texts.searchPlace) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { search() }),
             modifier = Modifier.fillMaxWidth(),
         )
-        Button(onClick = ::search) { Text("חיפוש") }
+        Button(onClick = ::search) { Text(texts.search) }
         if (status.isNotEmpty()) Text(status, color = Color.White)
         places.forEach { place ->
             val region = listOfNotNull(place.admin1, place.country).joinToString(", ")
@@ -114,62 +125,63 @@ fun CitiesScreen(
         }
 
         if (saved.isNotEmpty()) {
-            GlassCard(title = "ערים שמורות") {
+            GlassCard(title = texts.savedCities) {
                 saved.forEach { city ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable(role = Role.Button) { onPick(city) }.padding(vertical = 8.dp)) {
-                            Text(city.name, color = Color.White)
+                            Text(city.displayName(texts), color = Color.White)
                             if (city.region.isNotEmpty()) Text(city.region, style = MaterialTheme.typography.bodySmall, color = Muted)
                         }
-                        TextButton(onClick = { onRemove(city) }) { Text("הסרה", color = Accent) }
+                        TextButton(onClick = { onRemove(city) }) { Text(texts.remove, color = Accent) }
                     }
                 }
             }
         }
 
-        GlassCard(title = "לפי מיקום") {
-            Text("נדרש מיקום מקורב בלבד. הקואורדינטות מעוגלות לכקילומטר לפני שהן נשלחות לספקי התחזית.", color = Color.White)
+        GlassCard(title = texts.byLocation) {
+            Text(texts.locationExplanation, color = Color.White)
             TextButton(onClick = onUseLocation, enabled = !locating) {
-                Text(if (locating) "מאתר…" else "להשתמש במיקום שלי", color = Accent)
+                Text(if (locating) texts.locating else texts.useMyLocation, color = Accent)
             }
             if (locationMessage != null) Text(locationMessage, color = Color.White)
         }
-        Text("חיפוש: Open-Meteo. נתוני מיקום: GeoNames", style = MaterialTheme.typography.bodySmall, color = Muted)
+        Text(texts.searchCredit, style = MaterialTheme.typography.bodySmall, color = Muted)
     }
 }
 
 // Each model differs by dash pattern as well as color, so color is never the only cue.
-private data class LineStyle(val color: Color, val dash: List<Float>, val name: String)
+private data class LineStyle(val color: Color, val dash: List<Float>)
 
 private val LINE_STYLES = listOf(
-    LineStyle(Color(0xFFFFD35C), emptyList(), "קו רציף"),
-    LineStyle(Color(0xFF7CC4FF), listOf(14f, 8f), "מקווקו"),
-    LineStyle(Color(0xFF7EF0B2), listOf(3f, 7f), "מנוקד"),
-    LineStyle(Color(0xFFFF9FC0), listOf(20f, 6f, 3f, 6f), "קו ונקודה"),
+    LineStyle(Color(0xFFFFD35C), emptyList()),
+    LineStyle(Color(0xFF7CC4FF), listOf(14f, 8f)),
+    LineStyle(Color(0xFF7EF0B2), listOf(3f, 7f)),
+    LineStyle(Color(0xFFFF9FC0), listOf(20f, 6f, 3f, 6f)),
 )
 
 @Composable
 fun CompareScreen(models: ModelForecast, now: String, onBack: () -> Unit) {
+    val texts = LocalTexts.current
     val hourStart = now.take(13) + ":00"
     val first = models.times.indexOfFirst { it >= hourStart }.coerceAtLeast(0)
     val window = first until minOf(first + 48, models.times.size)
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader("השוואת תחזיות", onBack)
-        GlassCard(title = "טמפרטורה ב־48 השעות הקרובות") {
+        ScreenHeader(texts.compareTitle, onBack)
+        GlassCard(title = texts.temperature48) {
             TemperatureChart(models, window)
             models.models.forEachIndexed { i, model ->
                 val style = LINE_STYLES[i % LINE_STYLES.size]
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Canvas(Modifier.width(44.dp).height(16.dp)) { line(style, Offset(0f, size.height / 2), Offset(size.width, size.height / 2)) }
-                    Text("${model.name} (${style.name})", color = Color.White)
+                    Text("${model.name} (${texts.lineStyles[i % LINE_STYLES.size]})", color = Color.White)
                 }
             }
         }
-        GlassCard(title = "24 השעות הקרובות לפי מודל") {
+        GlassCard(title = texts.next24ByModel) {
             models.models.forEach { model -> ModelSummary(model, window.take(24)) }
         }
-        Text("הנתונים מגיעים דרך Open-Meteo. הסכמה בין מודלים אינה מבטיחה דיוק.", style = MaterialTheme.typography.bodySmall, color = Color.White)
+        Text(texts.compareNote, style = MaterialTheme.typography.bodySmall, color = Color.White)
     }
 }
 
@@ -182,19 +194,22 @@ private fun effect(style: LineStyle) =
 
 @Composable
 private fun TemperatureChart(models: ModelForecast, window: IntRange) {
+    val texts = LocalTexts.current
     val all = models.models.flatMap { model -> window.mapNotNull { model.temps.getOrNull(it) } }
     if (all.isEmpty() || window.count() < 2) {
-        Text("אין מספיק נתונים לגרף.", color = Color.White)
+        Text(texts.notEnoughData, color = Color.White)
         return
     }
     val low = all.min()
     val high = all.max()
     val range = (high - low).coerceAtLeast(1.0)
-    Text("מרבי ${degrees(high)}", style = MaterialTheme.typography.labelMedium, color = Muted)
-    // Time runs from right to left, matching the hourly strip.
+    Text(texts.highest(degrees(high)), style = MaterialTheme.typography.labelMedium, color = Muted)
+    // Time runs in the reading direction, matching the hourly strip.
+    val rightToLeft = texts.language.rightToLeft
+    val description = texts.chartDescription(low.roundToInt(), high.roundToInt())
     Canvas(
         Modifier.fillMaxWidth().height(180.dp).padding(vertical = 6.dp)
-            .semantics { contentDescription = "גרף טמפרטורה לפי מודל, בין ${low.roundToInt()} ל־${high.roundToInt()} מעלות" },
+            .semantics { contentDescription = description },
     ) {
         val step = size.width / (window.count() - 1)
         repeat(4) { i ->
@@ -210,7 +225,7 @@ private fun TemperatureChart(models: ModelForecast, window: IntRange) {
                 if (value == null) {
                     open = false
                 } else {
-                    val x = size.width - i * step
+                    val x = if (rightToLeft) size.width - i * step else i * step
                     val y = (size.height * (1 - (value - low) / range)).toFloat()
                     if (open) path.lineTo(x, y) else path.moveTo(x, y)
                     open = true
@@ -220,46 +235,47 @@ private fun TemperatureChart(models: ModelForecast, window: IntRange) {
         }
     }
     Row(Modifier.fillMaxWidth()) {
-        Text("עכשיו", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Muted)
-        Text("בעוד ${window.count()} שעות", style = MaterialTheme.typography.labelMedium, color = Muted)
+        Text(texts.now, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = Muted)
+        Text(texts.inHours(window.count()), style = MaterialTheme.typography.labelMedium, color = Muted)
     }
-    Text("מזערי ${degrees(low)}", style = MaterialTheme.typography.labelMedium, color = Muted)
+    Text(texts.lowest(degrees(low)), style = MaterialTheme.typography.labelMedium, color = Muted)
 }
 
 @Composable
 private fun ModelSummary(model: ModelSeries, window: List<Int>) {
+    val texts = LocalTexts.current
     val temps = window.mapNotNull { model.temps.getOrNull(it) }
     val rain = window.mapNotNull { model.precip.getOrNull(it) }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}) {
         Text(model.name, Modifier.width(76.dp), color = Color.White)
         Text(
-            if (temps.isEmpty()) "אין נתונים" else "${degrees(temps.min())} עד ${degrees(temps.max())}",
+            if (temps.isEmpty()) texts.noData else texts.range(degrees(temps.min()), degrees(temps.max())),
             Modifier.weight(1f),
             color = Color.White,
         )
-        Text(if (rain.isEmpty()) "" else "גשם: ${(rain.sum() * 10).roundToInt() / 10.0} מ״מ", color = Color.White)
+        Text(if (rain.isEmpty()) "" else texts.rainTotal((rain.sum() * 10).roundToInt() / 10.0), color = Color.White)
     }
 }
 
 @Composable
 fun DayScreen(day: Day, report: Report, today: String, onBack: () -> Unit) {
+    val texts = LocalTexts.current
     val hours = report.weather.hours.filter { dateOf(it.time) == day.date }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader("${dayLabel(day.date, today)} · ${day.date.substring(8, 10)}/${day.date.substring(5, 7)}", onBack)
+        ScreenHeader("${dayLabel(day.date, today, texts)} · ${day.date.substring(8, 10)}/${day.date.substring(5, 7)}", onBack)
         GlassCard {
-            Text("${skyKind(day.code).label}, בין ${degrees(day.min)} ל־${degrees(day.max)}", color = Color.White)
-            Text("זריחה ${clockOf(day.sunrise)} · שקיעה ${clockOf(day.sunset)}", color = Color.White)
-            val chance = day.precipProbability?.let { " · סיכוי $it%" }.orEmpty()
-            Text("משקעים: ${(day.precipSum * 10).roundToInt() / 10.0} מ״מ$chance", color = Color.White)
+            Text(texts.daySummary(texts.sky(skyKind(day.code)), degrees(day.min), degrees(day.max)), color = Color.White)
+            Text(texts.sunTimes(clockOf(day.sunrise), clockOf(day.sunset)), color = Color.White)
+            Text(texts.precipitation((day.precipSum * 10).roundToInt() / 10.0, day.precipProbability), color = Color.White)
         }
-        GlassCard(title = "לפי שעה") {
+        GlassCard(title = texts.byHour) {
             hours.forEach { hour ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text(clockOf(hour.time), Modifier.width(60.dp), color = Muted)
                     WeatherIcon(skyKind(hour.code), hour.isDay, 24.dp)
                     Text(degrees(hour.temp), Modifier.width(56.dp).padding(horizontal = 10.dp), color = Color.White)
-                    Text("מרגיש ${degrees(hour.feels)}", Modifier.weight(1f), color = Color.White)
-                    Text("${hour.precipProbability ?: 0}% גשם", style = MaterialTheme.typography.labelMedium, color = Color(0xFF9FD2FF))
+                    Text(texts.feels(degrees(hour.feels)), Modifier.weight(1f), color = Color.White)
+                    Text(texts.rainChance(hour.precipProbability ?: 0), style = MaterialTheme.typography.labelMedium, color = Color(0xFF9FD2FF))
                 }
             }
         }
@@ -273,11 +289,26 @@ fun AboutScreen(
     privacyUrl: String,
     reduceMotion: Boolean,
     onReduceMotion: (Boolean) -> Unit,
+    onChooseLanguage: (Language) -> Unit,
     onBack: () -> Unit,
 ) {
+    val texts = LocalTexts.current
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        ScreenHeader("מקורות והגדרות", onBack)
+        ScreenHeader(texts.sourcesTitle, onBack)
+        GlassCard(title = texts.languageTitle) {
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Language.entries.forEach { option ->
+                    Row(
+                        Modifier.selectable(option == texts.language, role = Role.RadioButton) { onChooseLanguage(option) },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(selected = option == texts.language, onClick = null)
+                        Text(option.nativeName, Modifier.padding(horizontal = 8.dp, vertical = 12.dp), color = Color.White)
+                    }
+                }
+            }
+        }
         GlassCard {
             Row(
                 Modifier.fillMaxWidth().toggleable(
@@ -288,43 +319,35 @@ fun AboutScreen(
                 ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("הפחתת תנועה ברקע", Modifier.weight(1f), color = Color.White)
+                Text(texts.reduceMotion, Modifier.weight(1f), color = Color.White)
                 Switch(checked = reduceMotion || systemReducesMotion, onCheckedChange = null, enabled = !systemReducesMotion)
             }
             if (systemReducesMotion) {
-                Text("התנועה כבויה לפי הגדרות המכשיר.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                Text(texts.motionOffBySystem, style = MaterialTheme.typography.bodySmall, color = Muted)
             }
         }
         if (showsWarnings) {
-            GlassCard(title = "אזהרות") {
-                Text(
-                    "מקור: השירות המטאורולוגי הישראלי. השמ״ט לא אחראי לאופן ההצגה באפליקציה ולא מתחייב לזמינות הנתונים. הנוסח הקובע הוא באתר השמ״ט.",
-                    color = Color.White,
-                )
-                TextButton(onClick = { uri.openUri(IMS_WARNINGS_URL) }) { Text("לאתר המקור", color = Accent) }
+            GlassCard(title = texts.warningsCard) {
+                Text(texts.warningsDisclaimer, color = Color.White)
+                TextButton(onClick = { uri.openUri(texts.imsWarningsUrl) }) { Text(texts.toSource, color = Accent) }
             }
         }
         listOf(
-            Triple("תחזית, מודלים וחיפוש", "Weather data by Open-Meteo.com, CC BY 4.0", "https://open-meteo.com/"),
-            Triple("איכות אוויר ואבק", "CAMS ENSEMBLE data, via Open-Meteo", "https://open-meteo.com/en/docs/air-quality-api"),
-            Triple("נתוני מיקום", "GeoNames", "https://www.geonames.org/"),
-            Triple("זמני שבת וחג", "Hebcal.com, CC BY 4.0", "https://www.hebcal.com/"),
-            Triple("גופנים", "Rubik, Assistant · SIL Open Font License 1.1", "https://openfontlicense.org/"),
+            Triple(texts.forecastCredit, "Weather data by Open-Meteo.com, CC BY 4.0", "https://open-meteo.com/"),
+            Triple(texts.airCredit, "CAMS ENSEMBLE data, via Open-Meteo", "https://open-meteo.com/en/docs/air-quality-api"),
+            Triple(texts.locationData, "GeoNames", "https://www.geonames.org/"),
+            Triple(texts.shabbatCredit, "Hebcal.com, CC BY 4.0", "https://www.hebcal.com/"),
+            Triple(texts.fonts, "Rubik, Assistant · SIL Open Font License 1.1", "https://openfontlicense.org/"),
         ).forEach { (title, credit, link) ->
             GlassCard(title = title) {
                 Text(credit, color = Color.White)
-                TextButton(onClick = { uri.openUri(link) }) { Text("לאתר המקור", color = Accent) }
+                TextButton(onClick = { uri.openUri(link) }) { Text(texts.toSource, color = Accent) }
             }
         }
-        GlassCard(title = "פרטיות") {
-            Text(
-                "אין באפליקציה חשבון, פרסומות או כלי מדידה. כדי להביא נתונים, קואורדינטות מעוגלות נשלחות ל־Open-Meteo, ובמקומות בישראל גם ל־Hebcal. טקסט החיפוש נשלח ל־Open-Meteo." +
-                    (if (showsWarnings) " בקשת האזהרות לא כוללת מיקום." else "") +
-                    " כמו בכל גלישה, השרתים רואים את כתובת ה־IP. ערים ותחזיות נשמרות במכשיר.",
-                color = Color.White,
-            )
+        GlassCard(title = texts.privacyTitle) {
+            Text(texts.privacySummary(showsWarnings), color = Color.White)
             if (privacyUrl.isNotEmpty()) {
-                TextButton(onClick = { uri.openUri(privacyUrl) }) { Text("למדיניות הפרטיות", color = Accent) }
+                TextButton(onClick = { uri.openUri(privacyUrl + texts.privacyPage) }) { Text(texts.privacyLink, color = Accent) }
             }
         }
         LicencesCard()

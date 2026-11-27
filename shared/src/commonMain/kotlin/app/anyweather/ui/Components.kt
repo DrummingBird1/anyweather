@@ -1,5 +1,9 @@
 package app.anyweather.ui
 
+import androidx.compose.runtime.staticCompositionLocalOf
+import app.anyweather.domain.City
+import app.anyweather.i18n.HebrewTexts
+import app.anyweather.i18n.Texts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +38,13 @@ import app.anyweather.domain.SkyKind
 val Muted = Color(0xFFD5DEEA)
 val Accent = Color(0xFFFFD35C)
 
+/** The current language's texts. */
+val LocalTexts = staticCompositionLocalOf<Texts> { HebrewTexts }
+
+/** The stored "my location" entry has one fixed name; it is shown in the current language. */
+fun City.displayName(texts: Texts): String =
+    if (region.isEmpty() && name == HebrewTexts.myLocation) texts.myLocation else name
+
 /** A translucent dark panel. It only tints what is behind it; the content is never blurred. */
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, title: String? = null, content: @Composable ColumnScope.() -> Unit) {
@@ -59,6 +70,7 @@ fun GlassCard(modifier: Modifier = Modifier, title: String? = null, content: @Co
 
 @Composable
 fun ScreenHeader(title: String, onBack: (() -> Unit)?) {
+    val texts = LocalTexts.current
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             title,
@@ -66,14 +78,15 @@ fun ScreenHeader(title: String, onBack: (() -> Unit)?) {
             color = Color.White,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (onBack != null) TextButton(onClick = onBack) { Text("חזרה", color = Color.White) }
+        if (onBack != null) TextButton(onClick = onBack) { Text(texts.back, color = Color.White) }
     }
 }
 
 /** Simple original icons, drawn on a 24x24 grid. */
 @Composable
 fun WeatherIcon(kind: SkyKind, isDay: Boolean, size: Dp = 28.dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(size).semantics { contentDescription = kind.label }) {
+    val description = LocalTexts.current.sky(kind)
+    Canvas(modifier.size(size).semantics { contentDescription = description }) {
         val unit = this.size.minDimension / 24f
         scale(unit, unit, pivot = Offset.Zero) {
             when (kind) {

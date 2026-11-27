@@ -1,5 +1,6 @@
 package app.anyweather
 
+import app.anyweather.i18n.Language
 import androidx.compose.runtime.Composable
 import app.anyweather.data.KeyValueStore
 
@@ -15,6 +16,10 @@ class Platform(
     val warningsUrl: String = "",
     /** True when the system asks apps to reduce animation. Read at startup. */
     val systemReducesMotion: Boolean = false,
-    /** The full privacy policy. Blank where no published copy exists yet. */
+    /** The folder that holds the privacy policy pages, ending in "/". Blank where none is published yet. */
     val privacyUrl: String = "",
+    /** The device language as a tag such as "he-IL". */
+    val systemLanguage: String = "he",
+    /** Lets the shell follow the app's language, such as the page direction on the web. */
+    val onLanguage: (Language) -> Unit = {},
 )

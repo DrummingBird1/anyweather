@@ -1,8 +1,7 @@
 package app.anyweather.domain
 
+import app.anyweather.i18n.Texts
 import kotlin.math.roundToInt
-
-private val WEEKDAYS = listOf("יום א׳", "יום ב׳", "יום ג׳", "יום ד׳", "יום ה׳", "יום ו׳", "שבת")
 
 /** Converts epoch seconds plus a UTC offset to "yyyy-MM-ddTHH:mm" (civil-from-days algorithm). */
 fun localIso(epochSeconds: Long, utcOffsetSeconds: Int): String {
@@ -32,7 +31,8 @@ fun dayOfWeek(date: String): Int {
     return (year + year / 4 - year / 100 + year / 400 + shift[month - 1] + day) % 7
 }
 
-fun dayLabel(date: String, today: String): String = if (date == today) "היום" else WEEKDAYS[dayOfWeek(date)]
+fun dayLabel(date: String, today: String, texts: Texts): String =
+    if (date == today) texts.today else texts.weekdays[dayOfWeek(date)]
 
 fun dateOf(iso: String) = iso.take(10)
 
@@ -49,17 +49,7 @@ fun Weather.hoursFrom(now: String, count: Int): List<Hour> {
 /** Wrapped in a left-to-right isolate so "-3°" keeps its order inside Hebrew text. */
 fun degrees(value: Double): String = "⁦${value.roundToInt()}°⁩"
 
-enum class SkyKind(val label: String) {
-    CLEAR("בהיר"),
-    PARTLY("מעונן חלקית"),
-    CLOUDY("מעונן"),
-    FOG("ערפל"),
-    DRIZZLE("טפטוף"),
-    RAIN("גשם"),
-    SNOW("שלג"),
-    STORM("סופת רעמים"),
-    DUST("אובך"),
-}
+enum class SkyKind { CLEAR, PARTLY, CLOUDY, FOG, DRIZZLE, RAIN, SNOW, STORM, DUST }
 
 enum class SkyPhase { NIGHT, DAWN, DAY, DUSK }
 

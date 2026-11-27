@@ -14,7 +14,7 @@ function sample(name) {
 
 const sources = {
   live: (url, init) => fetch(url, init),
-  sample: async () => new Response(sample('sample')),
+  sample: async (url) => new Response(sample(url.endsWith('_en.xml') ? 'sample-en' : 'sample')),
   empty: async () => new Response(sample('empty')),
   down: async () => new Response('unavailable', { status: 503 }),
 };

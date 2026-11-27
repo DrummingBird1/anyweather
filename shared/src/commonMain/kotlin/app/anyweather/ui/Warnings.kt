@@ -1,5 +1,6 @@
 package app.anyweather.ui
 
+import app.anyweather.i18n.Texts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -30,8 +31,6 @@ import app.anyweather.domain.dateOf
 import app.anyweather.domain.dayLabel
 import app.anyweather.domain.localIso
 
-const val IMS_WARNINGS_URL = "https://www.ims.gov.il/he/IMSWarnings"
-
 private const val SHORT_LIST = 2
 
 private fun levelColor(level: WarningLevel) = when (level) {
@@ -41,40 +40,42 @@ private fun levelColor(level: WarningLevel) = when (level) {
     WarningLevel.YELLOW -> Color(0xFFFFDD55)
 }
 
-/** "14:05", or "מחר 14:05" style when it was not today. */
-private fun timeText(epoch: Long, offset: Int, now: String): String {
+/** The clock time, with the day name in front when it was not today. */
+private fun timeText(epoch: Long, offset: Int, now: String, texts: Texts): String {
     val local = localIso(epoch, offset)
-    return if (dateOf(local) == dateOf(now)) clockOf(local) else "${dayLabel(dateOf(local), dateOf(now))} ${clockOf(local)}"
+    return if (dateOf(local) == dateOf(now)) clockOf(local) else "${dayLabel(dateOf(local), dateOf(now), texts)} ${clockOf(local)}"
 }
 
 @Composable
 private fun ImsLink(label: String) {
     val uri = LocalUriHandler.current
-    TextButton(onClick = { uri.openUri(IMS_WARNINGS_URL) }) { Text(label, color = Accent) }
+    val url = LocalTexts.current.imsWarningsUrl
+    TextButton(onClick = { uri.openUri(url) }) { Text(label, color = Accent) }
 }
 
 @Composable
 fun WarningsSection(state: WarningsState, now: String, utcOffsetSeconds: Int) {
+    val texts = LocalTexts.current
     when (state) {
         WarningsState.Loading -> Text(
-            "בודקים אזהרות של השמ״ט…",
+            texts.checkingWarnings,
             style = MaterialTheme.typography.bodySmall,
             color = Color.White,
         )
         WarningsState.Unavailable -> Column {
-            Notice("לא הצלחנו לבדוק אזהרות רשמיות. ייתכן שיש אזהרות בתוקף. כדאי להתעדכן באתר השמ״ט.")
-            ImsLink("לאזהרות באתר השמ״ט")
+            Notice(texts.warningsUnavailable)
+            ImsLink(texts.warningsLink)
         }
         is WarningsState.Shown -> {
-            val checked = timeText(state.checkedAt, utcOffsetSeconds, now)
+            val checked = timeText(state.checkedAt, utcOffsetSeconds, now, texts)
             if (state.warnings.isEmpty()) {
                 Column {
                     Text(
-                        "השמ״ט לא פרסם אזהרות · נבדק ב־$checked",
+                        texts.noWarnings(checked),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                     )
-                    ImsLink("לאתר השמ״ט")
+                    ImsLink(texts.imsSiteLink)
                 }
             } else {
                 WarningsList(state, checked, now, utcOffsetSeconds)
@@ -85,34 +86,34 @@ fun WarningsSection(state: WarningsState, now: String, utcOffsetSeconds: Int) {
 
 @Composable
 private fun WarningsList(state: WarningsState.Shown, checked: String, now: String, offset: Int) {
+    val texts = LocalTexts.current
     var expanded by remember { mutableStateOf(false) }
     // Red warnings are never folded away.
     val short = maxOf(SHORT_LIST, state.warnings.count { it.level == WarningLevel.RED })
     val visible = if (expanded) state.warnings else state.warnings.take(short)
 
-    GlassCard(title = "אזהרות השמ״ט בארץ (${state.warnings.size})") {
+    GlassCard(title = texts.warningsTitle(state.warnings.size)) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (state.outdated) Notice("לא הצלחנו לעדכן. מוצגות אזהרות שנבדקו ב־$checked.")
+            if (state.outdated) Notice(texts.warningsOutdated(checked))
             visible.forEach { WarningItem(it, now, offset) }
             if (state.warnings.size > short) {
                 TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "להציג פחות" else "להצגת כל האזהרות (${state.warnings.size})", color = Accent)
+                    Text(if (expanded) texts.showFewer else texts.showAllWarnings(state.warnings.size), color = Accent)
                 }
             }
             Text(
-                "האזהרות מכל הארץ, והאזור מצוין בנוסח. מקור: השירות המטאורולוגי הישראלי" +
-                    (if (state.outdated) "." else " · נבדק ב־$checked.") +
-                    " השמ״ט לא אחראי לאופן ההצגה באפליקציה.",
+                texts.warningsFooter(if (state.outdated) null else checked),
                 style = MaterialTheme.typography.bodySmall,
                 color = Muted,
             )
-            ImsLink("לאזהרות באתר השמ״ט")
+            ImsLink(texts.warningsLink)
         }
     }
 }
 
 @Composable
 private fun WarningItem(warning: OfficialWarning, now: String, offset: Int) {
+    val texts = LocalTexts.current
     val color = levelColor(warning.level)
     val shape = RoundedCornerShape(12.dp)
     Column(
@@ -123,9 +124,9 @@ private fun WarningItem(warning: OfficialWarning, now: String, offset: Int) {
             .semantics(mergeDescendants = true) {},
     ) {
         // The level is written out, so colour is never the only signal.
-        val published = warning.publishedAt?.let { " · פורסם ${timeText(it, offset, now)}" }.orEmpty()
+        val published = warning.publishedAt?.let { " · ${texts.published(timeText(it, offset, now, texts))}" }.orEmpty()
         Text(
-            warning.level.label + published,
+            texts.warningLevel(warning.level) + published,
             style = MaterialTheme.typography.labelMedium,
             color = color,
             modifier = Modifier.semantics { heading() },

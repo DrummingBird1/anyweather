@@ -22,6 +22,7 @@ import app.anyweather.domain.dayOfWeek
 import app.anyweather.domain.localIso
 import app.anyweather.domain.skyKind
 import app.anyweather.domain.skyPhase
+import app.anyweather.i18n.HebrewTexts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -49,7 +50,7 @@ private fun models(vararg rainAndTemp: Pair<Double, Double>) = ModelForecast(
     },
 )
 
-private fun level(forecast: ModelForecast) = confidence(forecast, "2026-11-27T00:10")?.level
+private fun level(forecast: ModelForecast) = confidence(forecast, "2026-11-27T00:10", HebrewTexts)?.level
 
 class DomainTest {
     @Test
@@ -87,7 +88,7 @@ class DomainTest {
     @Test
     fun adviceWarnsAboutRainColdAndLaundry() {
         val hours = (8..22).map { hour(it, feels = 12.0, precip = if (it == 11) 1.5 else 0.0) }
-        val advice = assertNotNull(dailyAdvice(weather(hours), null, NOW))
+        val advice = assertNotNull(dailyAdvice(weather(hours), null, NOW, HebrewTexts))
         val text = advice.tips.associate { it.kind to it.text }
 
         assertEquals("כדאי לקחת מעיל", text[TipKind.CLOTHING])
@@ -101,7 +102,7 @@ class DomainTest {
         // From 14:00 the air is comfortable, but 14:00 and 15:00 are dusty and 17:00 onwards is dark.
         val hours = (8..22).map { hour(it, feels = if (it < 14) 35.0 else 22.0, uv = if (it == 12) 9.0 else 1.0) }
         val dusty = Air(null, null, 40.0, null, mapOf(at(14) to 400.0, at(15) to 400.0))
-        val advice = assertNotNull(dailyAdvice(weather(hours), dusty, NOW))
+        val advice = assertNotNull(dailyAdvice(weather(hours), dusty, NOW, HebrewTexts))
 
         assertTrue("16:00" in advice.tips.single { it.kind == TipKind.OUTDOOR }.text)
         assertEquals(3, advice.cautions.size)
@@ -143,7 +144,7 @@ class DomainTest {
     @Test
     fun parsesShabbatTimes() {
         val body = """{"items":[{"category":"candles","date":"2026-11-27T15:55:00+02:00"},
-          {"category":"parashat","hebrew":"פרשת וישלח","date":"2026-11-28"},
+          {"category":"parashat","hebrew":"פרשת וישלח","title":"Parashat Vayishlach","date":"2026-11-28"},
           {"category":"havdalah","date":"2026-11-28T17:16:00+02:00"}]}"""
 
         val times = parseShabbat(body)
@@ -151,6 +152,7 @@ class DomainTest {
         assertEquals("2026-11-27T15:55", times.candles)
         assertEquals("2026-11-28T17:16", times.havdalah)
         assertEquals("פרשת וישלח", times.parasha)
+        assertEquals("Parashat Vayishlach", times.parashaEnglish)
     }
 
     @Test

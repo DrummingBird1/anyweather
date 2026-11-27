@@ -1,11 +1,12 @@
 package app.anyweather.domain
 
+import app.anyweather.i18n.Texts
 import kotlin.math.abs
 
-enum class Agreement(val label: String, val bars: Int) {
-    LOW("נמוכה", 1),
-    MEDIUM("בינונית", 2),
-    HIGH("גבוהה", 3),
+enum class Agreement(val bars: Int) {
+    LOW(1),
+    MEDIUM(2),
+    HIGH(3),
 }
 
 /** How much the models agree. This is not a measure of accuracy. */
@@ -13,7 +14,7 @@ data class Confidence(val level: Agreement, val rain: String, val temperature: S
 
 private const val WET_MM = 0.5
 
-fun confidence(forecast: ModelForecast, now: String, windowHours: Int = 24): Confidence? {
+fun confidence(forecast: ModelForecast, now: String, texts: Texts, windowHours: Int = 24): Confidence? {
     val hourStart = now.take(13) + ":00"
     val first = forecast.times.indexOfFirst { it >= hourStart }
     if (first < 0) return null
@@ -36,20 +37,10 @@ fun confidence(forecast: ModelForecast, now: String, windowHours: Int = 24): Con
         share == 1.0 && spread <= 2.5 -> Agreement.HIGH
         else -> Agreement.MEDIUM
     }
-    val rain = when (wet) {
-        0 -> "אף אחד מ־$total המודלים לא צופה גשם משמעותי ביממה הקרובה"
-        total -> "כל $total המודלים צופים גשם ביממה הקרובה"
-        else -> "$wet מתוך $total מודלים צופים גשם ביממה הקרובה"
-    }
-    return Confidence(level, rain, "פער בין המודלים בטמפרטורה המרבית: ${degrees(spread)}", total)
+    return Confidence(level, texts.rainAgreement(wet, total), texts.temperatureSpread(degrees(spread)), total)
 }
 
-enum class TipKind(val title: String) {
-    CLOTHING("לבוש"),
-    UMBRELLA("מטרייה"),
-    OUTDOOR("הליכה או ריצה"),
-    LAUNDRY("כביסה בחוץ"),
-}
+enum class TipKind { CLOTHING, UMBRELLA, OUTDOOR, LAUNDRY }
 
 data class Tip(val kind: TipKind, val text: String)
 
@@ -59,12 +50,12 @@ private const val DUST_LIMIT = 150.0
 
 private fun Hour.isWet() = precip >= 0.2 || (precip > 0.0 && (precipProbability ?: 0) >= 60)
 
-/** "17:00", or "מחר ב־07:00" when the hour is not today. */
-private fun whenText(hour: Hour, today: String) =
-    if (dateOf(hour.time) == today) clockOf(hour.time) else "מחר ב־${clockOf(hour.time)}"
+/** The clock time, with a word for "tomorrow" when the hour is not today. */
+private fun whenText(hour: Hour, today: String, texts: Texts) =
+    if (dateOf(hour.time) == today) clockOf(hour.time) else texts.tomorrowAt(clockOf(hour.time))
 
 /** Deterministic rules. Thresholds are product choices, not an official index. */
-fun dailyAdvice(weather: Weather, air: Air?, now: String): DailyAdvice? {
+fun dailyAdvice(weather: Weather, air: Air?, now: String, texts: Texts): DailyAdvice? {
     val today = dateOf(now)
     val next12 = weather.hoursFrom(now, 12)
     val next24 = weather.hoursFrom(now, 24)
@@ -72,18 +63,18 @@ fun dailyAdvice(weather: Weather, air: Air?, now: String): DailyAdvice? {
 
     val coldest = next12.minOf { it.feels }
     val clothing = when {
-        coldest < 8 -> "קר: מעיל חם ושכבות"
-        coldest < 14 -> "כדאי לקחת מעיל"
-        coldest < 19 -> "שכבה נוספת תעזור"
-        coldest < 27 -> "לבוש קל מספיק"
-        else -> "לבוש קל ומאוורר, ומים"
+        coldest < 8 -> texts.clothingCold
+        coldest < 14 -> texts.clothingCoat
+        coldest < 19 -> texts.clothingLayer
+        coldest < 27 -> texts.clothingLight
+        else -> texts.clothingHot
     }
 
     val firstWet = next12.firstOrNull { it.isWet() }
     val umbrella = if (firstWet == null) {
-        "לא צפוי גשם ב־12 השעות הקרובות"
+        texts.noRain
     } else {
-        "כדאי לקחת. גשם צפוי סביב ${whenText(firstWet, today)}"
+        texts.takeUmbrella(whenText(firstWet, today, texts))
     }
 
     val outdoor = next24.filter { hour ->
@@ -93,7 +84,7 @@ fun dailyAdvice(weather: Weather, air: Air?, now: String): DailyAdvice? {
             (hour.uv ?: 0.0) <= 5.0 &&
             (air?.dustByHour?.get(hour.time) ?: 0.0) < DUST_LIMIT
     }.minByOrNull { abs(it.feels - 18.0) + (it.uv ?: 0.0) * 0.5 }
-    val run = outdoor?.let { "שעה נוחה: ${whenText(it, today)}" } ?: "לא נמצאה שעה נוחה ביממה הקרובה"
+    val run = outdoor?.let { texts.goodHour(whenText(it, today, texts)) } ?: texts.noGoodHour
 
     // Drying needs three dry daylight hours; use tomorrow once today has too few left.
     val daylight = weather.hoursFrom(now, 36).filter { it.isDay }
@@ -105,20 +96,19 @@ fun dailyAdvice(weather: Weather, air: Air?, now: String): DailyAdvice? {
         daylight.filter { dateOf(it.time) != today }
     }
     val dryHours = dryingDay.count { !it.isWet() && it.humidity <= 70 }
-    val dayWord = if (useToday) "היום" else "מחר"
     val laundry = when {
-        dryingDay.any { it.isWet() } -> "$dayWord לא מומלץ: צפוי גשם"
-        dryHours >= 3 -> "$dayWord אפשר לתלות בחוץ"
-        else -> "$dayWord תתייבש לאט"
+        dryingDay.any { it.isWet() } -> texts.laundryRain(useToday)
+        dryHours >= 3 -> texts.laundryGood(useToday)
+        else -> texts.laundrySlow(useToday)
     }
 
     val cautions = buildList {
-        if (next12.maxOf { it.feels } >= 33) add("חום כבד: כדאי לשתות הרבה ולהימנע ממאמץ בשעות החמות")
+        if (next12.maxOf { it.feels } >= 33) add(texts.cautionHeat)
         val dust = maxOf(air?.dust ?: 0.0, next12.maxOf { air?.dustByHour?.get(it.time) ?: 0.0 })
         if (dust >= DUST_LIMIT || (air?.pm10 ?: 0.0) >= DUST_LIMIT) {
-            add("אבק באוויר: לקבוצות רגישות כדאי לצמצם פעילות בחוץ")
+            add(texts.cautionDust)
         }
-        if (next12.maxOf { it.uv ?: 0.0 } >= 8) add("קרינת UV גבוהה מאוד: צל, כובע וקרם הגנה")
+        if (next12.maxOf { it.uv ?: 0.0 } >= 8) add(texts.cautionUv)
     }
 
     return DailyAdvice(

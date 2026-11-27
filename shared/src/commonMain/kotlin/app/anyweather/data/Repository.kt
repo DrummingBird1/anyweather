@@ -84,6 +84,13 @@ class Repository(
             if (value != null) store.put("selected", json.encodeToString(City.serializer(), value))
         }
 
+    /** The chosen language code, or null to follow the device. */
+    var language: String?
+        get() = store.get("language")
+        set(value) {
+            if (value != null) store.put("language", value)
+        }
+
     var reduceMotion: Boolean
         get() = store.get("reduceMotion") == "true"
         set(value) = store.put("reduceMotion", value.toString())

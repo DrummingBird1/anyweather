@@ -21,6 +21,7 @@ private val FONT_LICENCES = listOf("files/Rubik-OFL.txt", "files/Assistant-OFL.t
 /** The font licence requires its full text to travel with the app. */
 @Composable
 fun LicencesCard() {
+    val texts = LocalTexts.current
     val uri = LocalUriHandler.current
     var shown by remember { mutableStateOf(false) }
     var text by remember { mutableStateOf<String?>(null) }
@@ -31,15 +32,15 @@ fun LicencesCard() {
         }
     }
 
-    GlassCard(title = "קוד פתוח ורישיונות") {
+    GlassCard(title = texts.openSourceTitle) {
         // Hebrew and the Latin names stay on separate lines, so their order is not scrambled.
-        Text("רכיבים ברישיון Apache 2.0:", color = Color.White)
+        Text(texts.apacheComponents, color = Color.White)
         Text("Kotlin, Compose Multiplatform, Ktor, AndroidX", color = Color.White)
         TextButton(onClick = { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") }) {
-            Text("לנוסח Apache 2.0", color = Accent)
+            Text(texts.apacheLink, color = Accent)
         }
         TextButton(onClick = { shown = !shown }) {
-            Text(if (shown) "להסתיר את רישיון הגופנים" else "לנוסח רישיון הגופנים", color = Accent)
+            Text(if (shown) texts.hideFontLicence else texts.showFontLicence, color = Accent)
         }
         if (shown) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {

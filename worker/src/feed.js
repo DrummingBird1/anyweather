@@ -1,10 +1,22 @@
 // Parses the IMS warnings RSS feed. Workers have no XML parser, and the feed is small and flat.
 // The rule here: anything unexpected throws. A broken feed must never read as "no warnings".
 
-const SITE_LINK = 'https://www.ims.gov.il/he/IMSWarnings';
 const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
-const LEVELS = { 'אדומה': 'red', 'כתומה': 'orange', 'צהובה': 'yellow' };
 const LEVEL_RANK = ['red', 'orange', 'yellow'];
+
+/** IMS publishes the same warnings in two languages, each with its own wording. */
+export const LANGUAGES = {
+  he: {
+    site: 'https://www.ims.gov.il/he/IMSWarnings',
+    levelPattern: /(?:אזהרה|בדרגה|ברמה|דרגה|רמה)\s+(אדומה|כתומה|צהובה)/g,
+    levels: { 'אדומה': 'red', 'כתומה': 'orange', 'צהובה': 'yellow' },
+  },
+  en: {
+    site: 'https://www.ims.gov.il/en/IMSWarnings',
+    levelPattern: /\b(red|orange|yellow)\s+(?:level\s+)?warning/gi,
+    levels: { red: 'red', orange: 'orange', yellow: 'yellow' },
+  },
+};
 
 export class FeedError extends Error {}
 
@@ -34,8 +46,8 @@ function plainText(html) {
 }
 
 /** The colour appears only inside the free text. The most severe one mentioned wins. */
-function levelOf(text) {
-  const found = [...text.matchAll(/(?:אזהרה|בדרגה|ברמה|דרגה|רמה)\s+(אדומה|כתומה|צהובה)/g)].map((m) => LEVELS[m[1]]);
+function levelOf(text, { levelPattern, levels }) {
+  const found = [...text.matchAll(levelPattern)].map((m) => levels[m[1].toLowerCase()]);
   return LEVEL_RANK.find((level) => found.includes(level)) ?? 'unknown';
 }
 
@@ -44,17 +56,18 @@ function isoTime(text) {
   return Number.isNaN(millis) ? null : new Date(millis).toISOString();
 }
 
-function safeLink(link) {
+function safeLink(link, fallback) {
   try {
     const url = new URL(link);
     const ims = url.hostname === 'ims.gov.il' || url.hostname.endsWith('.ims.gov.il');
-    return url.protocol === 'https:' && ims ? url.href : SITE_LINK;
+    return url.protocol === 'https:' && ims ? url.href : fallback;
   } catch {
-    return SITE_LINK;
+    return fallback;
   }
 }
 
-export function parseFeed(xml) {
+export function parseFeed(xml, language = 'he') {
+  const rules = LANGUAGES[language];
   if (!/<rss[\s>]/.test(xml) || !xml.includes('<channel>') || !/<\/channel>\s*<\/rss>\s*$/.test(xml)) {
     throw new FeedError('not a complete RSS feed');
   }
@@ -71,9 +84,9 @@ export function parseFeed(xml) {
       id: element(block, 'guid').trim() || `${publishedAt}|${title}`,
       title,
       text,
-      level: levelOf(`${title}\n${text}`),
+      level: levelOf(`${title}\n${text}`, rules),
       publishedAt,
-      link: safeLink(element(block, 'link').trim()),
+      link: safeLink(element(block, 'link').trim(), rules.site),
     };
   });
 

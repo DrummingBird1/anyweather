@@ -1,12 +1,7 @@
 package app.anyweather.domain
 
 /** Declared from the most urgent. An unrecognised level ranks above yellow, because it may be serious. */
-enum class WarningLevel(val label: String) {
-    RED("אזהרה אדומה"),
-    ORANGE("אזהרה כתומה"),
-    UNKNOWN("הודעת אזהרה"),
-    YELLOW("אזהרה צהובה"),
-}
+enum class WarningLevel { RED, ORANGE, UNKNOWN, YELLOW }
 
 /** A warning exactly as IMS worded it. `publishedAt` is in epoch seconds. */
 data class OfficialWarning(

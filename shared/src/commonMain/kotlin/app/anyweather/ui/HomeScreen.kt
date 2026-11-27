@@ -1,5 +1,6 @@
 package app.anyweather.ui
 
+import app.anyweather.i18n.Language
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -71,14 +72,6 @@ fun nowConditions(report: Report, now: String, ageSeconds: Long): Now {
     }
 }
 
-private fun ageText(seconds: Long): String = when {
-    seconds < 120 -> "עודכן עכשיו"
-    seconds < 3600 -> "עודכן לפני ${seconds / 60} דקות"
-    seconds < 7200 -> "עודכן לפני שעה"
-    seconds < 86_400 -> "עודכן לפני ${seconds / 3600} שעות"
-    else -> "התחזית השמורה ישנה מיממה"
-}
-
 @Composable
 fun HomeScreen(
     city: City,
@@ -91,29 +84,30 @@ fun HomeScreen(
     warnings: (@Composable () -> Unit)?,
     warningsConfigured: Boolean,
 ) {
+    val texts = LocalTexts.current
     val weather = report.weather
     val today = dateOf(now)
     val conditions = nowConditions(report, now, ageSeconds)
     val todayForecast = weather.days.firstOrNull { it.date == today }
-    val advice = dailyAdvice(weather, report.air, now)
-    val sure = report.models?.let { confidence(it, now) }
+    val advice = dailyAdvice(weather, report.air, now, texts)
+    val sure = report.models?.let { confidence(it, now, texts) }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = "החלפת עיר", onClick = actions.cities)) {
-                Text(city.name, style = MaterialTheme.typography.headlineSmall, color = Color.White)
+            Column(Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = texts.changeCity, onClick = actions.cities)) {
+                Text(city.displayName(texts), style = MaterialTheme.typography.headlineSmall, color = Color.White)
                 Text(
-                    if (loading) "מעדכן…" else ageText(ageSeconds),
+                    if (loading) texts.updating else texts.age(ageSeconds),
                     style = MaterialTheme.typography.bodySmall,
                     color = Muted,
                 )
             }
-            TextButton(onClick = actions.cities) { Text("ערים", color = Color.White) }
-            TextButton(onClick = actions.refresh, enabled = !loading) { Text("רענון", color = Color.White) }
+            TextButton(onClick = actions.cities) { Text(texts.cities, color = Color.White) }
+            TextButton(onClick = actions.refresh, enabled = !loading) { Text(texts.refresh, color = Color.White) }
         }
 
         if (report.offline) {
-            Notice("אין חיבור למקור התחזית. מוצגת התחזית השמורה האחרונה.")
+            Notice(texts.offlineForecast)
         }
         // Official warnings come before the app's own advice.
         warnings?.invoke()
@@ -130,13 +124,17 @@ fun HomeScreen(
                     color = Color.White,
                 )
             }
-            Text(conditions.kind.label, style = MaterialTheme.typography.titleLarge, color = Color.White)
-            val range = todayForecast?.let { " · בין ${degrees(it.min)} ל־${degrees(it.max)}" }.orEmpty()
-            Text("מרגיש כמו ${degrees(conditions.feels)}$range", color = Color.White, textAlign = TextAlign.Center)
+            Text(texts.sky(conditions.kind), style = MaterialTheme.typography.titleLarge, color = Color.White)
+            val summary = texts.feelsAndRange(
+                degrees(conditions.feels),
+                todayForecast?.let { degrees(it.min) },
+                todayForecast?.let { degrees(it.max) },
+            )
+            Text(summary, color = Color.White, textAlign = TextAlign.Center)
         }
 
         if (advice != null) {
-            GlassCard(title = "היום שלך") {
+            GlassCard(title = texts.yourDay) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     advice.tips.forEach { tip ->
                         Column(
@@ -145,7 +143,7 @@ fun HomeScreen(
                                 .padding(horizontal = 12.dp, vertical = 8.dp)
                                 .semantics(mergeDescendants = true) {},
                         ) {
-                            Text(tip.kind.title, style = MaterialTheme.typography.labelMedium, color = Accent)
+                            Text(texts.tipTitle(tip.kind), style = MaterialTheme.typography.labelMedium, color = Accent)
                             Text(tip.text, color = Color.White)
                         }
                     }
@@ -153,13 +151,13 @@ fun HomeScreen(
             }
         }
 
-        GlassCard(title = "48 השעות הקרובות") {
+        GlassCard(title = texts.next48Hours) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 weather.hoursFrom(now, 48).forEachIndexed { index, hour ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) {}) {
                         val label = when {
-                            index == 0 -> "עכשיו"
-                            clockOf(hour.time) == "00:00" -> dayLabel(dateOf(hour.time), today)
+                            index == 0 -> texts.now
+                            clockOf(hour.time) == "00:00" -> dayLabel(dateOf(hour.time), today, texts)
                             else -> clockOf(hour.time)
                         }
                         Text(label, style = MaterialTheme.typography.labelMedium, color = Muted)
@@ -172,7 +170,7 @@ fun HomeScreen(
             }
         }
 
-        GlassCard(title = if (sure != null) "ודאות: ${sure.level.label}" else "השוואת תחזיות") {
+        GlassCard(title = if (sure != null) texts.confidenceTitle(texts.agreement(sure.level)) else texts.compareTitle) {
             if (sure != null) {
                 Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     repeat(3) { i ->
@@ -181,32 +179,32 @@ fun HomeScreen(
                 }
                 Text(sure.rain, color = Color.White)
                 Text(sure.temperature, color = Color.White)
-                Text("מדד של הסכמה בין מודלים, לא הבטחה לדיוק.", style = MaterialTheme.typography.bodySmall, color = Muted)
-                TextButton(onClick = actions.compare) { Text("להשוואה המלאה", color = Accent) }
+                Text(texts.agreementNote, style = MaterialTheme.typography.bodySmall, color = Muted)
+                TextButton(onClick = actions.compare) { Text(texts.fullComparison, color = Accent) }
             } else {
-                Text("נתוני ההשוואה בין המודלים לא זמינים כרגע.", color = Color.White)
+                Text(texts.comparisonUnavailable, color = Color.White)
             }
         }
 
         val coming = weather.days.filter { it.date >= today }.take(10)
-        GlassCard(title = "${coming.size} הימים הקרובים") {
+        GlassCard(title = texts.comingDays(coming.size)) {
             val low = coming.minOfOrNull { it.min } ?: 0.0
             val high = coming.maxOfOrNull { it.max } ?: 1.0
             coming.forEach { day -> DayRow(day, today, low, high) { actions.day(day) } }
         }
 
         report.air?.let { air ->
-            GlassCard(title = "אוויר וקרינה") {
+            GlassCard(title = texts.airTitle) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    air.europeanAqi?.let { Metric("מדד איכות אוויר (אירופי)", "$it · ${aqiWord(it)}") }
-                    air.pm25?.let { Metric("PM2.5", "${it.roundToInt()} מק״ג/מ״ק") }
-                    air.pm10?.let { Metric("PM10", "${it.roundToInt()} מק״ג/מ״ק") }
-                    air.dust?.let { Metric("אבק", "${it.roundToInt()} מק״ג/מ״ק") }
-                    todayForecast?.uvMax?.let { Metric("UV מרבי היום", "${it.roundToInt()}") }
-                    Metric("לחות", "${conditions.humidity}%")
-                    Metric("רוח", "${conditions.wind.roundToInt()} קמ״ש")
+                    air.europeanAqi?.let { Metric(texts.europeanAqi, "$it · ${texts.aqiWord(it)}") }
+                    air.pm25?.let { Metric("PM2.5", "${it.roundToInt()} ${texts.microgramsUnit}") }
+                    air.pm10?.let { Metric("PM10", "${it.roundToInt()} ${texts.microgramsUnit}") }
+                    air.dust?.let { Metric(texts.dust, "${it.roundToInt()} ${texts.microgramsUnit}") }
+                    todayForecast?.uvMax?.let { Metric(texts.uvMaxToday, "${it.roundToInt()}") }
+                    Metric(texts.humidity, "${conditions.humidity}%")
+                    Metric(texts.wind, "${conditions.wind.roundToInt()} ${texts.windUnit}")
                 }
-                Text("נתוני מודל (CAMS), לא תחנות מדידה.", style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(top = 8.dp))
+                Text(texts.airNote, style = MaterialTheme.typography.bodySmall, color = Muted, modifier = Modifier.padding(top = 8.dp))
             }
         }
 
@@ -214,38 +212,26 @@ fun HomeScreen(
             val candles = shabbat.candles?.takeIf { dateOf(it) >= today }
             val havdalah = shabbat.havdalah?.takeIf { dateOf(it) >= today }
             if (candles != null || havdalah != null) {
-                GlassCard(title = listOfNotNull("שבת וחג", shabbat.parasha).joinToString(" · ")) {
+                val parasha = if (texts.language == Language.HEBREW) shabbat.parasha else shabbat.parashaEnglish
+                GlassCard(title = listOfNotNull(texts.shabbatTitle, parasha).joinToString(" · ")) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                        candles?.let { Metric("הדלקת נרות · ${dayLabel(dateOf(it), today)}", clockOf(it)) }
-                        havdalah?.let { Metric("יציאה · ${dayLabel(dateOf(it), today)}", clockOf(it)) }
+                        candles?.let { Metric(texts.candles(dayLabel(dateOf(it), today, texts)), clockOf(it)) }
+                        havdalah?.let { Metric(texts.havdalah(dayLabel(dateOf(it), today, texts)), clockOf(it)) }
                     }
-                    Text("זמנים מחושבים (Hebcal). לפי מנהג המקום כדאי לוודא בלוח מקומי.", style = MaterialTheme.typography.bodySmall, color = Muted)
+                    Text(texts.shabbatNote, style = MaterialTheme.typography.bodySmall, color = Muted)
                 }
             }
         }
 
         if (warnings == null) {
             Text(
-                if (warningsConfigured) {
-                    "אזהרות רשמיות מוצגות לישראל בלבד. במקומות אחרים כדאי להתעדכן בשירות המטאורולוגי המקומי."
-                } else {
-                    "האפליקציה עדיין לא מציגה אזהרות רשמיות. לאזהרות יש להתעדכן בשירות המטאורולוגי."
-                },
+                if (warningsConfigured) texts.warningsAbroad else texts.warningsMissing,
                 style = MaterialTheme.typography.bodySmall,
                 color = Color.White,
             )
         }
-        TextButton(onClick = actions.about) { Text("מקורות, קרדיטים והגדרות", color = Color.White) }
+        TextButton(onClick = actions.about) { Text(texts.aboutLink, color = Color.White) }
     }
-}
-
-private fun aqiWord(value: Int) = when {
-    value <= 20 -> "טוב"
-    value <= 40 -> "סביר"
-    value <= 60 -> "בינוני"
-    value <= 80 -> "ירוד"
-    value <= 100 -> "גרוע"
-    else -> "גרוע מאוד"
 }
 
 @Composable
@@ -268,11 +254,12 @@ fun Metric(label: String, value: String) {
 
 @Composable
 private fun DayRow(day: Day, today: String, low: Double, high: Double, onClick: () -> Unit) {
+    val texts = LocalTexts.current
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = "פירוט", onClick = onClick).padding(vertical = 9.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = texts.details, onClick = onClick).padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(dayLabel(day.date, today), Modifier.width(62.dp), color = Color.White)
+        Text(dayLabel(day.date, today, texts), Modifier.width(62.dp), color = Color.White)
         WeatherIcon(skyKind(day.code), true, 26.dp)
         Text(degrees(day.min), Modifier.width(46.dp), color = Muted, textAlign = TextAlign.Center)
         // The bar places the day's range inside the range of all listed days.

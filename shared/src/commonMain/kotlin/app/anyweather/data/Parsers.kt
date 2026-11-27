@@ -144,5 +144,6 @@ fun parseShabbat(body: String): ShabbatTimes {
     val items = root(body).getValue("items").jsonArray.map { it.jsonObject }
     fun first(category: String) = items.firstOrNull { it["category"].text() == category }
     fun time(category: String) = first(category)?.get("date").text()?.take(16)
-    return ShabbatTimes(time("candles"), time("havdalah"), first("parashat")?.get("hebrew").text())
+    val parasha = first("parashat")
+    return ShabbatTimes(time("candles"), time("havdalah"), parasha?.get("hebrew").text(), parasha?.get("title").text())
 }

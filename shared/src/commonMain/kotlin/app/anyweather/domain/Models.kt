@@ -57,7 +57,12 @@ data class Air(
     val dustByHour: Map<String, Double>,
 )
 
-data class ShabbatTimes(val candles: String?, val havdalah: String?, val parasha: String?)
+data class ShabbatTimes(
+    val candles: String?,
+    val havdalah: String?,
+    val parasha: String?,
+    val parashaEnglish: String? = null,
+)
 
 @Serializable
 data class City(val name: String, val region: String = "", val latitude: Double, val longitude: Double)

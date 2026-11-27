@@ -19,6 +19,19 @@
 <body>
 <!-- Sits behind the app canvas, so it disappears once the first frame is drawn. -->
 <div id="loading">טוען את AnyWeather…</div>
+<script>
+    // The same rule as the app: the saved choice, otherwise the browser's language.
+    (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('anyweather.language'); } catch (e) {}
+        var code = saved || (navigator.language || 'en').split('-')[0];
+        if (code !== 'he' && code !== 'iw') {
+            document.documentElement.lang = 'en';
+            document.documentElement.dir = 'ltr';
+            document.getElementById('loading').textContent = 'Loading AnyWeather…';
+        }
+    })();
+</script>
 <script src="anyweather.js"></script>
 <script>
     if ('serviceWorker' in navigator) {

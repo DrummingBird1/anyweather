@@ -33,6 +33,11 @@ private fun configuredWarningsUrl(): String = js(
 private fun prefersReducedMotion(): Boolean =
     js("window.matchMedia('(prefers-reduced-motion: reduce)').matches")
 
+private fun browserLanguage(): String = js("navigator.language || 'en'")
+
+private fun setPageLanguage(code: String, direction: String): Unit =
+    js("{ document.documentElement.lang = code; document.documentElement.dir = direction }")
+
 private object BrowserStore : KeyValueStore {
     override fun get(key: String): String? = readItem(key)
     override fun put(key: String, value: String) = writeItem(key, value)
@@ -52,7 +57,9 @@ fun main() {
         backHandler = { enabled, onBack -> BrowserBackHandler(enabled, onBack) },
         warningsUrl = configuredWarningsUrl(),
         systemReducesMotion = prefersReducedMotion(),
-        privacyUrl = "privacy.html",
+        privacyUrl = "./",
+        systemLanguage = browserLanguage(),
+        onLanguage = { setPageLanguage(it.code, if (it.rightToLeft) "rtl" else "ltr") },
     )
     ComposeViewport { App(platform) }
 }

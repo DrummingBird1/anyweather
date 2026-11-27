@@ -1,5 +1,6 @@
 package app.anyweather.data
 
+import app.anyweather.i18n.Language
 import app.anyweather.domain.OfficialWarning
 import app.anyweather.domain.WarningLevel
 import io.ktor.client.HttpClient
@@ -49,24 +50,29 @@ fun parseWarnings(body: String): WarningsSnapshot {
     )
 }
 
-private const val KEY = "warnings"
 private const val TIMEOUT_MILLIS = 15_000L
+
+/** Hebrew is the default feed. IMS publishes an English one with its own wording. */
+private fun path(language: Language) = if (language == Language.ENGLISH) "/v1/warnings/en" else "/v1/warnings"
+
+private fun key(language: Language) = if (language == Language.ENGLISH) "warnings.en" else "warnings"
 
 class WarningsRepository(
     private val baseUrl: String,
     private val store: KeyValueStore,
     private val http: HttpClient = HttpClient(),
 ) {
-    fun cached(): WarningsSnapshot? = store.get(KEY)?.let { runCatching { parseWarnings(it) }.getOrNull() }
+    fun cached(language: Language): WarningsSnapshot? =
+        store.get(key(language))?.let { runCatching { parseWarnings(it) }.getOrNull() }
 
     /** Null when the check failed. The caller keeps showing what it had, marked as old. */
-    suspend fun fetch(): WarningsSnapshot? = try {
+    suspend fun fetch(language: Language): WarningsSnapshot? = try {
         withTimeout(TIMEOUT_MILLIS) {
-            val response = http.get("${baseUrl.trimEnd('/')}/v1/warnings")
+            val response = http.get("${baseUrl.trimEnd('/')}${path(language)}")
             check(response.status.isSuccess()) { "HTTP ${response.status.value}" }
             val body = response.bodyAsText()
             val snapshot = parseWarnings(body)
-            runCatching { store.put(KEY, body) }
+            runCatching { store.put(key(language), body) }
             snapshot
         }
     } catch (e: TimeoutCancellationException) {

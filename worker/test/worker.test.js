@@ -17,6 +17,36 @@ test('reads titles, text, level, time and link', () => {
   assert.equal(warnings[2].publishedAt, null);
 });
 
+test('reads the English feed with its own levels and links', () => {
+  const { warnings } = parseFeed(fixture('sample-en'), 'en');
+  assert.deepEqual(warnings.map((w) => w.level), ['yellow', 'orange', 'unknown']);
+  assert.deepEqual(new Set(warnings.map((w) => w.link)), new Set(['https://www.ims.gov.il/en/IMSWarnings']));
+});
+
+test('each language has its own route, feed and saved copy', async () => {
+  const asked = [];
+  let englishWorks = true;
+  const handle = createHandler({
+    fetchFeed: async (url) => {
+      asked.push(url.slice(-6));
+      if (url.endsWith('_en.xml')) return englishWorks ? new Response(fixture('sample-en')) : new Response('', { status: 503 });
+      return new Response(fixture('sample'));
+    },
+    now: () => 1000,
+  });
+  const get = async (path) => (await handle(new Request(`http://127.0.0.1${path}`))).json();
+
+  assert.equal((await get('/v1/warnings')).warnings[0].id, 'sample-1');
+  englishWorks = false;
+  // A saved Hebrew copy never stands in for the English one.
+  assert.deepEqual(await get('/v1/warnings/en'), { error: 'warnings_unavailable' });
+  englishWorks = true;
+  assert.equal((await get('/v1/warnings/en')).warnings[0].id, 'sample-en-1');
+  assert.deepEqual(asked, ['he.xml', 'en.xml', 'en.xml']);
+  assert.equal((await get('/v1/warnings/fr')).error, 'not_found');
+  assert.equal((await get('/constructor')).error, 'not_found');
+});
+
 test('replaces links that do not point to IMS over https', () => {
   const links = parseFeed(fixture('sample')).warnings.map((w) => w.link);
   assert.deepEqual(new Set(links), new Set(['https://www.ims.gov.il/he/IMSWarnings']));

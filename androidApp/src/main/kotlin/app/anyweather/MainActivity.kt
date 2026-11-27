@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
             locate = ::locate,
             backHandler = { enabled, onBack -> BackHandler(enabled, onBack) },
             warningsUrl = BuildConfig.WARNINGS_URL,
+            systemLanguage = resources.configuration.locales[0].toLanguageTag(),
             systemReducesMotion =
                 Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f,
         )
