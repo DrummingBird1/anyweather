@@ -8,9 +8,8 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        // Placeholder. Google Play rejects com.example.*; the final id must be
-        // chosen before the first upload because it cannot change afterwards.
-        applicationId = "com.example.anyweather"
+        // Chosen by the owner on 2026-11-28. It cannot change after the first upload to Google Play.
+        applicationId = "io.github.drummingbird1.anyweather"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

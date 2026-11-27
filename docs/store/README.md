@@ -43,7 +43,7 @@ anyweatherKeyPassword=...
 
 התוצאה: `androidApp/build/outputs/bundle/release/androidApp-release.aab`. בלי הערכים ה־bundle **לא חתום**. כשרק חלקם מוגדרים, הבנייה נכשלת. אפשר לבדוק את החתימה עם `jarsigner -verify <file>`.
 
-לפני ההעלאה הראשונה: לקבוע `applicationId` ב־`androidApp/build.gradle.kts`. בכל העלאה נוספת להגדיל `versionCode`.
+`applicationId`: ‏`io.github.drummingbird1.anyweather`. אי אפשר לשנות אותו אחרי ההעלאה הראשונה. בכל העלאה נוספת להגדיל `versionCode`.
 
 ## טופס Data safety: טיוטה לבדיקה
 זו הצעה לפי התנהגות הקוד, ולא ייעוץ משפטי. ההגדרות: [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en).
