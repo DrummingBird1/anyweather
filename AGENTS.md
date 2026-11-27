@@ -47,6 +47,7 @@ Kotlin Multiplatform + Compose Multiplatform, ‏Gradle Kotlin DSL. הגרסאו
 - שלבים 0, ‏2, ‏3 ו־4 בוצעו (`docs/STAGE0.md`, ‏`docs/STAGE2-3.md`, ‏`docs/STAGE4.md`). משלב 5 בוצע החלק המקומי (`docs/STAGE5.md`). בשלב 1 נבחר כיוון עיצוב א (שמיים חיים).
 - ה־Worker לא נפרס. פריסה ל־Cloudflare דורשת אישור וחשבון של הבעלים (`worker/README.md`).
 - אנגלית נוספה (`docs/ENGLISH.md`).
+- חומרי Play, חתימה ובניית `.aab`: ‏`docs/store/README.md`.
 - הבא: השלמת שלב 5. הרשימה ב־`docs/STAGE5.md` תחת "נשאר לפני השקה".
 - פתוח: `applicationId` סופי, אישור הלוגו, נוסח עדכני של תנאי השמ"ט, בדיקות בטלפון אמיתי וב־Safari.
 

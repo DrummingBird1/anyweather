@@ -1,0 +1,12 @@
+{
+  "he": {
+    "title": "AnyWeather: מזג אוויר",
+    "short": "כמה תחזיות בעברית, ותשובה ברורה: מה ללבוש, מתי לצאת, ואם לתלות כביסה",
+    "full": "AnyWeather מציגה את מזג האוויר בעברית, עם תשובה ברורה לשאלה מה לעשות היום.\n\nהיום שלך\n• מה ללבוש\n• אם כדאי לקחת מטרייה\n• שעה נוחה להליכה או ריצה\n• אם כדאי לתלות כביסה בחוץ\n\nכמה תחזיות במקום אחת\nהשוואה בין ארבעה מודלים (ECMWF, ‏ICON, ‏GFS, ‏UKMO) בגרף ובטבלה, ומדד שמראה עד כמה הם מסכימים. הסכמה בין מודלים אינה הבטחה לדיוק.\n\nעוד באפליקציה\n• עכשיו, 48 שעות ו־10 ימים\n• איכות אוויר, אבק ו־UV (נתוני מודל, לא תחנות מדידה)\n• זמני כניסת ויציאת שבת וחג בישראל\n• חיפוש יישובים וערים שמורות\n• התחזית האחרונה זמינה גם בלי רשת\n• רקע שמשתנה לפי השעה ומזג האוויר, עם אפשרות להפחית תנועה\n• עברית ואנגלית\n\nפרטיות\nבלי חשבון, בלי פרסומות ובלי כלי מדידה. מיקום מקורב בלבד, ורק לפי בקשה. אפשר גם לבחור יישוב בחיפוש.\n\nחשוב לדעת\nההמלצות מחושבות לפי כללים קבועים ואינן תחליף לשיקול דעת. האפליקציה לא מציגה אזהרות רשמיות; לאזהרות יש להתעדכן בשירות המטאורולוגי.\n\nמקורות: Open-Meteo.com (CC BY 4.0), ‏CAMS, ‏GeoNames, ‏Hebcal.com (CC BY 4.0)."
+  },
+  "en": {
+    "title": "AnyWeather: Forecast & Advice",
+    "short": "Compare forecasts and see what to wear, when to go out and if laundry will dry",
+    "full": "AnyWeather shows the weather in English or Hebrew, with a clear answer to what it means for your day.\n\nYour day\n• What to wear\n• Whether to take an umbrella\n• A comfortable hour for a walk or run\n• Whether to hang laundry outside\n\nMore than one forecast\nCompare four models (ECMWF, ICON, GFS, UKMO) in a chart and a table, with a measure of how much they agree. Agreement between models is not a promise of accuracy.\n\nAlso inside\n• Now, 48 hours and 10 days\n• Air quality, dust and UV (model data, not monitoring stations)\n• Shabbat and holiday times in Israel\n• Place search and saved places\n• The last forecast stays available offline\n• A background that follows the time of day and the weather, with a reduced-motion option\n• Hebrew and English\n\nPrivacy\nNo account, no ads and no analytics. Only approximate location, and only when you ask. You can also search for a place.\n\nGood to know\nThe advice comes from fixed rules and does not replace your own judgement. The app does not show official warnings; follow your weather service for those.\n\nSources: Open-Meteo.com (CC BY 4.0), CAMS, GeoNames, Hebcal.com (CC BY 4.0)."
+  }
+}

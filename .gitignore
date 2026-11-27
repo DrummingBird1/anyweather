@@ -60,5 +60,6 @@ Thumbs.db
 # --- end shared block ---
 
 # local toolchain
+keystore.properties
 local.properties
 .kotlin/

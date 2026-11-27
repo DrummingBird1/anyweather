@@ -8,5 +8,7 @@
 | אייקוני מזג אוויר ושמיים חיים | `shared/src/commonMain/kotlin/app/anyweather/ui/` | ציור מקורי בקוד | של הפרויקט |
 | אייקוני PWA ‏192 ו־512 | `webApp/src/wasmJsMain/resources/icon-*.png` | רינדור של `favicon.svg` ב־Edge | של הפרויקט |
 | עותק רישיונות הגופנים לתצוגה באפליקציה | `shared/src/commonMain/composeResources/files/` | זהה ל־`docs/licenses/` | SIL OFL 1.1 |
+| אייקון חנות ותמונות נושא | `docs/store/graphics/` | רינדור של הלוגו והגופנים של הפרויקט ב־Edge | של הפרויקט (גופנים: OFL 1.1) |
+| צילומי מסך לחנות | `docs/store/screenshots/` | צילומים אמיתיים מבניית release באמולטור | של הפרויקט; הנתונים בייחוס לספקים |
 
 לפני ההשקה: להשלים את רשימת הרישיונות של צד שלישי (`docs/STAGE5.md`).
