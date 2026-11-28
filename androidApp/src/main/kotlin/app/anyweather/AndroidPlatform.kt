@@ -10,7 +10,6 @@ import android.os.Looper
 import androidx.core.content.edit
 import app.anyweather.data.KeyValueStore
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 class PreferencesStore(context: Context) : KeyValueStore {
@@ -21,39 +20,60 @@ class PreferencesStore(context: Context) : KeyValueStore {
     override fun put(key: String, value: String) = preferences.edit { putString(key, value) }
 }
 
+private const val PROVIDER_TIMEOUT_MILLIS = 10_000L
+
 /** One approximate fix. The caller must already hold the coarse location permission. */
-@SuppressLint("MissingPermission")
 suspend fun currentLocation(context: Context): Coordinates? {
     val manager = context.getSystemService(LocationManager::class.java) ?: return null
-    val provider = when {
-        manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-            manager.isProviderEnabled(LocationManager.FUSED_PROVIDER) -> LocationManager.FUSED_PROVIDER
-        else -> return manager.getLastKnownLocation(LocationManager.PASSIVE_PROVIDER)?.toCoordinates()
-    }
-    val fresh = withTimeoutOrNull(15_000) {
-        suspendCancellableCoroutine<Location?> { continuation ->
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val signal = android.os.CancellationSignal()
-                continuation.invokeOnCancellation { signal.cancel() }
-                manager.getCurrentLocation(provider, signal, context.mainExecutor) { continuation.resume(it) }
-            } else {
-                val listener = object : LocationListener {
-                    override fun onLocationChanged(location: Location) = continuation.resume(location)
+    // The sources that work with approximate permission. GPS is left out: it needs the precise one.
+    val providers = buildList {
+        add(LocationManager.NETWORK_PROVIDER)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(LocationManager.FUSED_PROVIDER)
+    }.filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    return firstPosition(
+        providers,
+        PROVIDER_TIMEOUT_MILLIS,
+        fresh = { requestFix(context, manager, it) },
+        saved = { lastKnown(manager, it) },
+    ) ?: lastKnown(manager, LocationManager.PASSIVE_PROVIDER)
+}
 
-                    // Abstract before API 30.
-                    @Deprecated("Deprecated in Java")
-                    override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
-                    override fun onProviderEnabled(provider: String) = Unit
-                    override fun onProviderDisabled(provider: String) = Unit
-                }
-                continuation.invokeOnCancellation { manager.removeUpdates(listener) }
-                @Suppress("DEPRECATION")
-                manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+/** Null when this source cannot be used, so the next one gets its turn. */
+@SuppressLint("MissingPermission")
+private fun lastKnown(manager: LocationManager, provider: String): Coordinates? = try {
+    manager.getLastKnownLocation(provider)?.toCoordinates()
+} catch (e: SecurityException) {
+    null
+} catch (e: IllegalArgumentException) {
+    null
+}
+
+@SuppressLint("MissingPermission")
+private suspend fun requestFix(context: Context, manager: LocationManager, provider: String): Coordinates? = try {
+    suspendCancellableCoroutine<Location?> { continuation ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val signal = android.os.CancellationSignal()
+            continuation.invokeOnCancellation { signal.cancel() }
+            manager.getCurrentLocation(provider, signal, context.mainExecutor) { continuation.resume(it) }
+        } else {
+            val listener = object : LocationListener {
+                override fun onLocationChanged(location: Location) = continuation.resume(location)
+
+                // Abstract before API 30.
+                @Deprecated("Deprecated in Java")
+                override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit
+                override fun onProviderEnabled(provider: String) = Unit
+                override fun onProviderDisabled(provider: String) = Unit
             }
+            continuation.invokeOnCancellation { manager.removeUpdates(listener) }
+            @Suppress("DEPRECATION")
+            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
         }
-    }
-    return (fresh ?: manager.getLastKnownLocation(provider))?.toCoordinates()
+    }?.toCoordinates()
+} catch (e: SecurityException) {
+    null
+} catch (e: IllegalArgumentException) {
+    null
 }
 
 private fun Location.toCoordinates() = Coordinates(latitude, longitude)
