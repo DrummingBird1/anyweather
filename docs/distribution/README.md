@@ -16,17 +16,18 @@ Common data for every form (identical across stores):
 - Content rating (suggested answers): no violence, no user-generated content, no purchases, no ads, no location sharing with other users. Expected: everyone / 3+.
 - Data collected by the app itself: none, no account, no analytics. Approximate location is read only after the user asks, rounded to about 1 km, and sent to Open-Meteo and (in Israel) Hebcal to get a forecast. Search text goes to Open-Meteo. Nothing is stored on a server operated by the project. All traffic is HTTPS.
 - Permissions: `ACCESS_COARSE_LOCATION`, `INTERNET`. Privacy policy: `webApp/src/wasmJsMain/resources/privacy.html` (he) and `privacy-en.html`, to be hosted with the web app at `https://<host>/privacy-en.html`.
-- Source: https://github.com/DrummingBird1/anyweather (license Apache-2.0). The repository is currently private; F-Droid and IzzyOnDroid require it to be public.
+- Source: https://github.com/DrummingBird1/anyweather (license Apache-2.0). The repository is public.
 - Not tested: Safari/iOS (no device), a physical Android phone (see `docs/DEVICE-TESTS.md`).
 
 ## 1. Web (first)
+0. Already live without Worker: https://anyweather.idan062.workers.dev (upload of `anyweather-web-0.1.0.zip` content, Cloudflare Workers static assets).
 1. Deploy the Worker (optional for the first web release; without it the app shows "no official warnings"): see `worker/README.md`. `wrangler deploy --dry-run` was run successfully (7.8 KiB, no bindings).
 2. Cloudflare Pages, direct upload: create a project, upload the contents of `anyweather-web-0.1.0.zip` (unzipped). Needs a Cloudflare account.
 3. Verify: opens, works offline after the first visit, `/privacy.html` and `/privacy-en.html` load, install prompt appears on Android Chrome.
 4. If the Worker is deployed, set its https URL in `webApp/src/wasmJsMain/resources/index.html` (`anyweather-warnings-url` meta tag) and the Gradle property `anyweatherWarningsUrl`, rebuild, upload again, and update the "Good to know" paragraph and the screenshots.
 
 ## 2. F-Droid
-Prerequisites: public repository, tag `v0.1.0` on the release commit pushed to GitHub.
+Prerequisites (met): public repository, tag `v0.1.0` pushed.
 1. Fork https://gitlab.com/fdroid/fdroiddata, copy `docs/fdroid/io.github.drummingbird1.anyweather.yml` to `metadata/io.github.drummingbird1.anyweather.yml`.
 2. Run `fdroid lint` and `fdroid build -v -l io.github.drummingbird1.anyweather` if the F-Droid server tools are installed (not run here: not installed).
 3. Open a merge request titled "New app: AnyWeather". Mention: Apache-2.0, no tracking, no non-free network services beyond public weather APIs (Open-Meteo, Hebcal, GeoNames) which are anti-features-free but may be considered "NonFreeNet" by reviewers; be ready to add `AntiFeatures: NonFreeNet` if they ask.

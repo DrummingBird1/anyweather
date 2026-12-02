@@ -1,13 +1,16 @@
-# What is left for the owner
+# Launch state and what is left for the owner (2026-12-02)
 
-Everything below needs your account, approval or judgement. Nothing was pushed, deployed, submitted or installed on a real phone.
+## Done
+- PR #1 and PR #2 merged into `main`. Repository is public (Apache-2.0). Tag `v0.1.0` and a GitHub release with the signed APK exist (the release APK was built earlier than `release/anyweather-0.1.0.apk`; both are signed with the same key, SHA-256 `6a69eb5f...1422ea`).
+- Web app live (static assets, Cloudflare Workers hosting, no Worker for warnings): https://anyweather.idan062.workers.dev. The app shows "no official warnings".
+- Release assets, per-store guide (`docs/distribution/README.md`), licenses, legal notes, device test log.
 
-1. **Review and merge** branch `agent/claude-launch-prep` (and the open PR #1 for `agent/claude-foundation`). Push is yours to do.
-2. **Logo**: approve `docs/store/graphics/icon-512.png` (logo A). If you change it, replace the files listed in `ASSETS.md`.
-3. **Privacy policy**: fill in the operator name, a contact address and an effective date in `privacy.html` and `privacy-en.html` (both say "Draft" at the top; remove that line).
-4. **APK signing key**: the release APK is signed with the existing upload key (`~/keys/anyweather-upload.jks`), which was created for Google Play. For sideloaded and alternative-store builds, decide whether to use it or create a separate key (`docs/store/README.md` has the `keytool` command). Changing it later breaks updates for installed users.
-5. **Web**: Cloudflare account, Pages upload of `release/anyweather-web-0.1.0.zip`. Optionally deploy the Worker first (`worker/README.md`), after checking the current IMS terms.
-6. **F-Droid / IzzyOnDroid**: make the repository public, tag `v0.1.0`, push, then follow `docs/distribution/README.md`.
-7. **Other stores**: open the developer accounts (Amazon, Samsung, Huawei, Xiaomi, Aptoide) and upload using the same document.
-8. **Phone test**: run the 15-minute list in `docs/DEVICE-TESTS.md` on a real phone.
-9. Google Play stays optional for later (`docs/store/README.md`).
+## Left for the owner
+1. **Privacy policy**: fill in the operator name, a contact address and an effective date in `privacy.html` and `privacy-en.html` (both still say "Draft"; the live site shows this). Then rebuild and redeploy the web app.
+2. **Logo**: approve `docs/store/graphics/icon-512.png`.
+3. **IMS warnings**: check the current IMS terms of use, then deploy the Worker (`worker/README.md`; dry-run passed), set its URL in `index.html` and `anyweatherWarningsUrl`, rebuild, redeploy, and update the store texts.
+4. **Domain** (optional): the web app is on a `workers.dev` address. A custom domain needs a zone in Cloudflare.
+5. **F-Droid and IzzyOnDroid**: submit merge request / issue as in `docs/distribution/README.md` (account on GitLab; F-Droid tools were not available to run `fdroid build` here).
+6. **Other stores** (Amazon, Samsung, Huawei, Xiaomi, Aptoide): developer accounts and uploads (identity checks, sometimes fees, are yours).
+7. **Signing key**: the APK uses the key created for Google Play. Decide whether to keep it for other stores.
+8. **Real phone test**: `docs/DEVICE-TESTS.md`.
