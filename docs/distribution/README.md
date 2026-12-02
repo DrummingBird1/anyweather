@@ -1,0 +1,59 @@
+# Distribution packages (everything prepared, nothing submitted)
+
+Artifacts for version 0.1.0 (`versionCode` 1) are built into `release/` (ignored by git). Rebuild with the commands in `docs/RELEASE.md`. Checksums are in `release/SHA256SUMS.txt`.
+
+| File | Use |
+|---|---|
+| `release/anyweather-0.1.0.apk` | Signed release APK (minSdk 26, arm/x86 universal). For GitHub Releases, IzzyOnDroid, Amazon, Samsung, Xiaomi, Aptoide, Obtainium |
+| `release/anyweather-web-0.1.0.zip` | Static web build for Cloudflare Pages or any static host |
+| `docs/fdroid/io.github.drummingbird1.anyweather.yml` | F-Droid build recipe (F-Droid builds and signs itself) |
+| `fastlane/metadata/android/{en-US,he}` | Texts and images read by F-Droid and IzzyOnDroid |
+| `docs/store/graphics`, `docs/store/screenshots` | Icon 512, feature graphics 1024x500, 4 phone screenshots per language, 1080x1920 |
+
+Common data for every form (identical across stores):
+- Name: `AnyWeather: Forecast & Advice` (he: `AnyWeather: מזג אוויר`). Package: `io.github.drummingbird1.anyweather`. Category: Weather. Price: free.
+- Short and full descriptions: `fastlane/metadata/android/*/short_description.txt` and `full_description.txt`. Longer variants and Hebrew in `docs/store/listing.json`.
+- Content rating (suggested answers): no violence, no user-generated content, no purchases, no ads, no location sharing with other users. Expected: everyone / 3+.
+- Data collected by the app itself: none, no account, no analytics. Approximate location is read only after the user asks, rounded to about 1 km, and sent to Open-Meteo and (in Israel) Hebcal to get a forecast. Search text goes to Open-Meteo. Nothing is stored on a server operated by the project. All traffic is HTTPS.
+- Permissions: `ACCESS_COARSE_LOCATION`, `INTERNET`. Privacy policy: `webApp/src/wasmJsMain/resources/privacy.html` (he) and `privacy-en.html`, to be hosted with the web app at `https://<host>/privacy-en.html`.
+- Source: https://github.com/DrummingBird1/anyweather (license Apache-2.0). The repository is currently private; F-Droid and IzzyOnDroid require it to be public.
+- Not tested: Safari/iOS (no device), a physical Android phone (see `docs/DEVICE-TESTS.md`).
+
+## 1. Web (first)
+1. Deploy the Worker (optional for the first web release; without it the app shows "no official warnings"): see `worker/README.md`. `wrangler deploy --dry-run` was run successfully (7.8 KiB, no bindings).
+2. Cloudflare Pages, direct upload: create a project, upload the contents of `anyweather-web-0.1.0.zip` (unzipped). Needs a Cloudflare account.
+3. Verify: opens, works offline after the first visit, `/privacy.html` and `/privacy-en.html` load, install prompt appears on Android Chrome.
+4. If the Worker is deployed, set its https URL in `webApp/src/wasmJsMain/resources/index.html` (`anyweather-warnings-url` meta tag) and the Gradle property `anyweatherWarningsUrl`, rebuild, upload again, and update the "Good to know" paragraph and the screenshots.
+
+## 2. F-Droid
+Prerequisites: public repository, tag `v0.1.0` on the release commit pushed to GitHub.
+1. Fork https://gitlab.com/fdroid/fdroiddata, copy `docs/fdroid/io.github.drummingbird1.anyweather.yml` to `metadata/io.github.drummingbird1.anyweather.yml`.
+2. Run `fdroid lint` and `fdroid build -v -l io.github.drummingbird1.anyweather` if the F-Droid server tools are installed (not run here: not installed).
+3. Open a merge request titled "New app: AnyWeather". Mention: Apache-2.0, no tracking, no non-free network services beyond public weather APIs (Open-Meteo, Hebcal, GeoNames) which are anti-features-free but may be considered "NonFreeNet" by reviewers; be ready to add `AntiFeatures: NonFreeNet` if they ask.
+4. The recipe's `prebuild` lowers `compileSdk` to 36 for the F-Droid build server; confirm the build still passes there.
+F-Droid signs with its own key. An APK signed with the project key (GitHub, other stores) cannot be updated over an F-Droid install and vice versa. Say this in the release notes.
+
+## 3. IzzyOnDroid
+Prerequisites: public repository, a GitHub Release with the signed APK attached.
+Open an issue/MR at https://gitlab.com/IzzyOnDroid/repo asking to add the app, pointing to the repo and release. Metadata comes from `fastlane/metadata`.
+
+## 4. GitHub Releases and Obtainium
+Create release `v0.1.0`, attach `anyweather-0.1.0.apk` and `SHA256SUMS.txt`, use the text of `CHANGELOG.md`. Obtainium: add `https://github.com/DrummingBird1/anyweather` as a source. Certificate SHA-256 of the APK: `6a69eb5f35ff728a8990f897966fa2f7c937ee1bec84127327d880c4941422ea`.
+
+## 5. Amazon Appstore
+Console: developer.amazon.com (free account). Upload `anyweather-0.1.0.apk`, 512x512 icon (`docs/store/graphics/icon-512.png`), screenshots (4 phone shots per language), the descriptions above. Declare: no ads, no in-app purchases, location permission with the purpose "approximate location for the forecast". Devices without Google services are supported: the app does not use Google Play Services (location uses the platform LocationManager).
+
+## 6. Samsung Galaxy Store
+Seller Portal: seller.samsungapps.com (seller registration). Upload the APK and graphics, set price free, privacy policy URL.
+
+## 7. Huawei AppGallery
+AppGallery Connect (developer verification required). The app has no GMS or HMS dependencies. Location uses the platform LocationManager; test on a Huawei device or an HMS emulator before submitting (not tested here).
+
+## 8. Xiaomi GetApps and Aptoide
+Xiaomi: developer account at global-developers (verification). Aptoide: the Aptoide Connect developer account. Both take the APK, icon, screenshots and descriptions above.
+
+## Checklist before pressing "submit" on any store
+- [ ] Logo approved (`docs/store/graphics/icon-512.png`). Replacing it means replacing files only.
+- [ ] Operator name and support address placed in the privacy policy (currently Solvaris, no address).
+- [ ] Current IMS terms of use checked (needed only for the warnings feature).
+- [ ] Decide whether the project's upload key is acceptable as the APK signing key (see `docs/HANDOFF-LAUNCH.md`).

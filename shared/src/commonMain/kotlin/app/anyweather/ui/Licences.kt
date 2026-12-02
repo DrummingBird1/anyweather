@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.runtime.CompositionLocalProvider
 import app.anyweather.resources.Res
 
-private val FONT_LICENCES = listOf("files/Rubik-OFL.txt", "files/Assistant-OFL.txt")
+private val FONT_LICENCES = listOf("files/Rubik-OFL.txt", "files/Assistant-OFL.txt", "files/Skia-BSD-3.txt")
 
 /** The font licence requires its full text to travel with the app. */
 @Composable
@@ -35,7 +35,8 @@ fun LicencesCard() {
     GlassCard(title = texts.openSourceTitle) {
         // Hebrew and the Latin names stay on separate lines, so their order is not scrambled.
         Text(texts.apacheComponents, color = Color.White)
-        Text("Kotlin, Compose Multiplatform, Ktor, AndroidX", color = Color.White)
+        Text("Kotlin, Compose Multiplatform, Ktor, OkHttp, AndroidX", color = Color.White)
+        Text("Skia (web) · BSD 3-Clause", color = Color.White)
         TextButton(onClick = { uri.openUri("https://www.apache.org/licenses/LICENSE-2.0") }) {
             Text(texts.apacheLink, color = Accent)
         }
