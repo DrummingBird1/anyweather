@@ -1,6 +1,6 @@
 # anyweather
 
-כללי המדף נמצאים ב-`E:\AI\AGENTS.md` (ב-Claude הם נטענים דרך `E:\AI\CLAUDE.md`). הקובץ הזה מוסיף רק מה שמיוחד לפרויקט, ו**גובר** על כללי המדף כשיש סתירה.
+This file holds only what is specific to this project. If the workspace this repository sits in has its own agent rules, they apply too, and this file wins when they conflict.
 
 <!-- BEGIN core-rules v1 (generated from the shared core-rules.md; do not edit by hand) -->
 ## Core rules (apply to every agent)
@@ -15,54 +15,54 @@
 - If you have no access to the repository (a chat-only agent), return a unified diff or complete files, and list what the owner should verify.
 <!-- END core-rules -->
 
-## תיאור
+## Description
 
-AnyWeather: אפליקציית מזג אוויר חינמית בעברית לאנדרואיד ולווב. התוכנית המאושרת: `docs/PLAN.md`.
+AnyWeather: a free weather app in Hebrew and English for Android and the web. The approved plan: `docs/PLAN.md`.
 
-## סוג הפרויקט
+## Project type
 
-Kotlin Multiplatform + Compose Multiplatform, ‏Gradle Kotlin DSL. הגרסאות ב־`gradle/libs.versions.toml`. ‏`compileSdk` 37, ‏`targetSdk` 36, ‏`minSdk` 26.
+Kotlin Multiplatform + Compose Multiplatform, Gradle Kotlin DSL. Versions live in `gradle/libs.versions.toml`. `compileSdk` 37, `targetSdk` 36, `minSdk` 26.
 
-## הרצה ובדיקות
+## Run and Test
 
-נדרשים JDK 21 ו־Android SDK (נתיב ב־`local.properties`, לא בגיט).
+Requires JDK 21 and the Android SDK (its path goes in `local.properties`, which is not in git).
 
 ```bash
 ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:lintDebug :webApp:wasmJsBrowserDistribution
 ```
 
-- ווב: להריץ את תצורת `web` מ־`.claude/launch.json` (שרת סטטי על `127.0.0.1:8765`) אחרי `wasmJsBrowserDistribution`.
-- אנדרואיד: להתקין על אמולטור עם `adb -s <serial>`. ייתכן שמחובר גם טלפון אמיתי, ולא מתקינים עליו בלי בקשה.
+- Web: after `wasmJsBrowserDistribution`, run the `web` configuration from `.claude/launch.json` (a static server on `127.0.0.1:8765`).
+- Android: install on an emulator with `adb -s <serial>`. A real phone may also be connected; do not install on it unless asked.
+- Start the emulator and adb from outside the project folder (or stop them when done): a process whose working directory is inside the folder keeps it locked.
 
-## מבנה
+## Layout
 
-- `shared/`: ‏`domain/` (לוגיקה), ‏`data/` (ספקים ו־cache), ‏`ui/` (מסכים ושמיים), גופנים ובדיקות.
-- `androidApp/`: מעטפת אנדרואיד.
-- `webApp/`: מעטפת ווב (wasmJs).
-- `worker/`: שירות התיווך לאזהרות השמ"ט (JavaScript בלי תלויות). בדיקות: `node --test` בתוך התיקייה.
-- `docs/`: תוכנית, ממצאי שלבים ורישיונות. ‏`ASSETS.md`: רישום נכסים.
+- `shared/`: `domain/` (logic), `data/` (providers and cache), `ui/` (screens and skies), fonts and tests.
+- `androidApp/`: the Android shell.
+- `webApp/`: the web shell (wasmJs).
+- `worker/`: the relay service for Israel Meteorological Service (IMS) warnings (JavaScript, no dependencies). Tests: `node --test` inside the folder.
+- `docs/`: plan, stage findings and licenses. `ASSETS.md`: the asset register.
 
-## מצב ופתוח
+## Status and open items
 
-- שלבים 0, ‏2, ‏3 ו־4 בוצעו (`docs/STAGE0.md`, ‏`docs/STAGE2-3.md`, ‏`docs/STAGE4.md`). משלב 5 בוצע החלק המקומי (`docs/STAGE5.md`). בשלב 1 נבחר כיוון עיצוב א (שמיים חיים).
-- ה־Worker לא נפרס. פריסה ל־Cloudflare דורשת אישור וחשבון של הבעלים (`worker/README.md`).
-- אנגלית נוספה (`docs/ENGLISH.md`).
-- חומרי Play, חתימה ובניית `.aab`: ‏`docs/store/README.md`.
-- הבא: ההשקה. הכל הוכן ב־`docs/distribution/README.md` ו־`docs/HANDOFF-LAUNCH.md` (ענף `agent/claude-launch-prep`). נשאר רק מה שדורש חשבונות ואישורי הבעלים.
-- `applicationId`: ‏`io.github.drummingbird1.anyweather` (נבחר ב־2026-11-28). חבילת הקוד נשארת `app.anyweather`.
-- פתוח: אישור הלוגו, נוסח עדכני של תנאי השמ"ט, בדיקות בטלפון אמיתי וב־Safari.
+- Stages 0, 2, 3 and 4 are done (`docs/STAGE0.md`, `docs/STAGE2-3.md`, `docs/STAGE4.md`). The local part of stage 5 is done (`docs/STAGE5.md`). In stage 1, design direction A (live skies) was chosen.
+- English was added (`docs/ENGLISH.md`).
+- The web app is live on Cloudflare. The IMS warnings Worker is not deployed yet; deploying it needs the owner's account and approval (`worker/README.md`).
+- Play materials, signing and building the `.aab`: `docs/store/README.md`. Launch preparation: `docs/distribution/README.md` and `docs/HANDOFF-LAUNCH.md`. What is left needs the owner's accounts and approvals.
+- `applicationId`: `io.github.drummingbird1.anyweather` (chosen 2026-11-28). The code package stays `app.anyweather`.
+- Open: logo approval, the current wording of the IMS terms, tests on a real phone and in Safari.
 
-## כללים לפרויקט
+## Project rules
 
-- אין טקסט למשתמש בתוך הקוד. כל טקסט נכנס ל־`i18n/Texts.kt` ולשתי השפות.
-- בקשות רשת נתפסות כ־`Throwable` (ביטול coroutine נזרק הלאה): בווב Ktor זורק `Error`, ושגיאה שלא נתפסה מקפיאה את האפליקציה.
-- אין מפתחות API באפליקציה. אם יתווסף מפתח, הוא לא נכנס לקובץ במעקב.
-- כל נכס חדש נרשם ב־`ASSETS.md` עם מקור ורישיון.
-- בלי פרסומות ומנויים בלי החלטה: תנאי Open-Meteo החינמיים מתירים שימוש לא מסחרי בלבד.
+- No user-facing text in code. Every string goes into `i18n/Texts.kt`, in both languages.
+- Network requests catch `Throwable` (coroutine cancellation is rethrown): on the web Ktor throws `Error`, and an uncaught error freezes the app.
+- No API keys in the app. If a key is ever added, it does not go into a tracked file.
+- Every new asset is recorded in `ASSETS.md` with its source and license.
+- No ads or subscriptions without a decision: the free Open-Meteo terms allow non-commercial use only.
 
-## מצב הריפו
+## Repository
 
-- ריפו פרטי ב-GitHub (DrummingBird1/anyweather). נוצר ב-2026-10-23 מהקבצים שהיו בתיקייה.
-- סודות ו-`.env` נשארים מקומיים ולא נכנסים לגיט.
-- קבצים בינאריים גדולים (ארכיונים, וידאו, אודיו, קובצי הרצה) לא נכנסו לגיט. אם הם חלק מהפרויקט, להחליט על LFS או אחסון חיצוני.
-- לא דוחפים ולא יוצרים remote בלי אישור מפורש.
+- Public on GitHub (`DrummingBird1/anyweather`), licensed under Apache-2.0 (`LICENSE`). Everything tracked is visible to everyone.
+- Secrets and `.env` stay local and never go into git.
+- Large binaries (archives, video, audio, executables) are not committed. If one is part of the project, decide on LFS or external storage first.
+- Do not push or create remotes without explicit approval.
