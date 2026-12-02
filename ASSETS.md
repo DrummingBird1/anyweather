@@ -11,4 +11,6 @@
 | אייקון חנות ותמונות נושא | `docs/store/graphics/` | רינדור של הלוגו והגופנים של הפרויקט ב־Edge | של הפרויקט (גופנים: OFL 1.1) |
 | צילומי מסך לחנות | `docs/store/screenshots/` | צילומים אמיתיים מבניית release באמולטור | של הפרויקט; הנתונים בייחוס לספקים |
 
-לפני ההשקה: להשלים את רשימת הרישיונות של צד שלישי (`docs/STAGE5.md`).
+| Skia (BSD-3), נוסח הרישיון | `docs/licenses/Skia-BSD-3.txt`, ‏`shared/src/commonMain/composeResources/files/` | Skia של Google, בתוך Skiko (בנייה לווב) | BSD 3-Clause |
+
+רשימת רכיבי צד שלישי: `docs/licenses/THIRD-PARTY.md`.

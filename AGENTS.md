@@ -48,7 +48,7 @@ Kotlin Multiplatform + Compose Multiplatform, ‏Gradle Kotlin DSL. הגרסאו
 - ה־Worker לא נפרס. פריסה ל־Cloudflare דורשת אישור וחשבון של הבעלים (`worker/README.md`).
 - אנגלית נוספה (`docs/ENGLISH.md`).
 - חומרי Play, חתימה ובניית `.aab`: ‏`docs/store/README.md`.
-- הבא: השלמת שלב 5. הרשימה ב־`docs/STAGE5.md` תחת "נשאר לפני השקה".
+- הבא: ההשקה. הכל הוכן ב־`docs/distribution/README.md` ו־`docs/HANDOFF-LAUNCH.md` (ענף `agent/claude-launch-prep`). נשאר רק מה שדורש חשבונות ואישורי הבעלים.
 - `applicationId`: ‏`io.github.drummingbird1.anyweather` (נבחר ב־2026-11-28). חבילת הקוד נשארת `app.anyweather`.
 - פתוח: אישור הלוגו, נוסח עדכני של תנאי השמ"ט, בדיקות בטלפון אמיתי וב־Safari.
 

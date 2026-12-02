@@ -63,3 +63,4 @@ Thumbs.db
 keystore.properties
 local.properties
 .kotlin/
+release/
