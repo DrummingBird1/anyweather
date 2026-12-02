@@ -1,0 +1,27 @@
+AnyWeather shows the weather in English or Hebrew, with a clear answer to what it means for your day.
+
+Your day
+• What to wear
+• Whether to take an umbrella
+• A comfortable hour for a walk or run
+• Whether to hang laundry outside
+
+More than one forecast
+Compare four models (ECMWF, ICON, GFS, UKMO) in a chart and a table, with a measure of how much they agree. Agreement between models is not a promise of accuracy.
+
+Also inside
+• Now, 48 hours and 10 days
+• Air quality, dust and UV (model data, not monitoring stations)
+• Shabbat and holiday times in Israel
+• Place search and saved places
+• The last forecast stays available offline
+• A background that follows the time of day and the weather, with a reduced-motion option
+• Hebrew and English
+
+Privacy
+No account, no ads and no analytics. Only approximate location, and only when you ask. You can also search for a place.
+
+Good to know
+The advice comes from fixed rules and does not replace your own judgement. The app does not show official warnings; follow your weather service for those.
+
+Sources: Open-Meteo.com (CC BY 4.0), CAMS, GeoNames, Hebcal.com (CC BY 4.0).

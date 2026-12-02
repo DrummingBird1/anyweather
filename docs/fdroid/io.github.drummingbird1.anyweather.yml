@@ -1,0 +1,42 @@
+Categories:
+  - Weather
+License: Apache-2.0
+AuthorName: Solvaris
+SourceCode: https://github.com/DrummingBird1/anyweather
+IssueTracker: https://github.com/DrummingBird1/anyweather/issues
+
+AutoName: AnyWeather
+Summary: Compare forecasts and see what to wear
+Description: |-
+    AnyWeather shows the weather in English or Hebrew, with a clear answer
+    to what it means for your day. It suggests what to wear, whether to take
+    an umbrella, a comfortable hour for a walk or run, and whether laundry
+    will dry outside.
+
+    Four models (ECMWF, ICON, GFS and UKMO) can be compared in a chart and a
+    table. Agreement between models is not a promise of accuracy.
+
+    Also included: 48 hours and 10 days, air quality, dust and UV from model
+    data, Shabbat and holiday times in Israel, place search, and the last
+    forecast kept on the device. There is no account, no advertising and no
+    analytics. Location is approximate and only after you ask.
+
+    The advice comes from fixed rules and does not replace your own judgement.
+    This version does not show official weather warnings.
+
+RepoType: git
+Repo: https://github.com/DrummingBird1/anyweather.git
+
+Builds:
+  - versionName: 0.1.0
+    versionCode: 1
+    commit: v0.1.0
+    gradle:
+      - yes
+    output: androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+    prebuild: sed -i 's/android-compileSdk = "37"/android-compileSdk = "36"/' gradle/libs.versions.toml
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+CurrentVersion: 0.1.0
+CurrentVersionCode: 1
