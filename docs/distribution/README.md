@@ -55,6 +55,6 @@ Xiaomi: developer account at global-developers (verification). Aptoide: the Apto
 
 ## Checklist before pressing "submit" on any store
 - [ ] Logo approved (`docs/store/graphics/icon-512.png`). Replacing it means replacing files only.
-- [ ] Operator name and support address placed in the privacy policy (currently Solvaris, no address).
+
 - [ ] Current IMS terms of use checked (needed only for the warnings feature).
 - [ ] Decide whether the project's upload key is acceptable as the APK signing key (see `docs/HANDOFF-LAUNCH.md`).

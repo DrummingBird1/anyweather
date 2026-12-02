@@ -6,7 +6,7 @@
 - Release assets, per-store guide (`docs/distribution/README.md`), licenses, legal notes, device test log.
 
 ## Left for the owner
-1. **Privacy policy**: fill in the operator name, a contact address and an effective date in `privacy.html` and `privacy-en.html` (both still say "Draft"; the live site shows this). Then rebuild and redeploy the web app.
+1. **Privacy policy**: done, operator Solvaris, contact via GitHub Issues. Replace with an email address if you prefer.
 2. **Logo**: approve `docs/store/graphics/icon-512.png`.
 3. **IMS warnings**: check the current IMS terms of use, then deploy the Worker (`worker/README.md`; dry-run passed), set its URL in `index.html` and `anyweatherWarningsUrl`, rebuild, redeploy, and update the store texts.
 4. **Domain** (optional): the web app is on a `workers.dev` address. A custom domain needs a zone in Cloudflare.
