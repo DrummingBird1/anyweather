@@ -7,10 +7,10 @@
 
 ## Left for the owner
 1. **Privacy policy**: done, operator Solvaris, contact via GitHub Issues. Replace with an email address if you prefer.
-2. **Logo**: approve `docs/store/graphics/icon-512.png`.
+2. **Logo**: approved on 2026-12-03 (revised version: deeper sky, sun with a glow, cloud with a soft shadow). Applied to the Android icon, web icons, store icon and feature graphics.
 3. **IMS warnings**: check the current IMS terms of use, then deploy the Worker (`worker/README.md`; dry-run passed), set its URL in `index.html` and `anyweatherWarningsUrl`, rebuild, redeploy, and update the store texts.
 4. **Domain** (optional): the web app is on a `workers.dev` address. A custom domain needs a zone in Cloudflare.
 5. **F-Droid and IzzyOnDroid**: submit merge request / issue as in `docs/distribution/README.md` (account on GitLab; F-Droid tools were not available to run `fdroid build` here).
 6. **Other stores** (Amazon, Samsung, Huawei, Xiaomi, Aptoide): developer accounts and uploads (identity checks, sometimes fees, are yours).
-7. **Signing key**: the APK uses the key created for Google Play. Decide whether to keep it for other stores.
+7. **Signing key**: decided on 2026-12-03: one key for every store, the existing project key (certificate SHA-256 `6a69eb5f...1422ea`). Google Play is not planned for now; if it is added later, choose Play App Signing with this same key as the app signing key, so installs from other stores stay updatable. F-Droid signs with its own key unless it publishes a reproducible build with the developer signature. Keep a backup of the keystore outside the computer: without it no store can get updates.
 8. **Real phone test**: done on 2026-12-03 (Android 17), all checks passed. Left: TalkBack, Hebrew keyboard search and installing the web app on a phone (`docs/DEVICE-TESTS.md`).
