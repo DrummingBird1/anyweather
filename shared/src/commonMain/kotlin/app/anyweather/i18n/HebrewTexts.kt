@@ -131,7 +131,7 @@ object HebrewTexts : Texts {
     override fun warningsFooter(checked: String?) =
         "האזהרות מכל הארץ, והאזור מצוין בנוסח. מקור: השירות המטאורולוגי הישראלי" +
             (if (checked == null) "." else " · נבדק ב־$checked.") +
-            " השמ״ט לא אחראי לאופן ההצגה באפליקציה."
+            " השמ״ט לא אחראי לאופן ההצגה באפליקציה ואינו צד לפרסום."
 
     override val whereToCheck = "איפה נבדוק את מזג האוויר?"
     override val searchPlace = "חיפוש יישוב"
@@ -177,7 +177,7 @@ object HebrewTexts : Texts {
     override val motionOffBySystem = "התנועה כבויה לפי הגדרות המכשיר."
     override val warningsCard = "אזהרות"
     override val warningsDisclaimer =
-        "מקור: השירות המטאורולוגי הישראלי. השמ״ט לא אחראי לאופן ההצגה באפליקציה ולא מתחייב לזמינות הנתונים. הנוסח הקובע הוא באתר השמ״ט."
+        "מקור: השירות המטאורולוגי הישראלי. השמ״ט לא אחראי לאופן ההצגה באפליקציה, אינו צד לפרסום ולא מתחייב לזמינות הנתונים. הנוסח הקובע הוא באתר השמ״ט."
     override val toSource = "לאתר המקור"
     override val forecastCredit = "תחזית, מודלים וחיפוש"
     override val airCredit = "איכות אוויר ואבק"

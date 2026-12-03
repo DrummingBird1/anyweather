@@ -132,7 +132,7 @@ object EnglishTexts : Texts {
     override fun warningsFooter(checked: String?) =
         "Warnings cover the whole country; each one names its area. Source: Israel Meteorological Service" +
             (if (checked == null) "." else " · checked $checked.") +
-            " IMS is not responsible for how this app shows them."
+            " IMS is not responsible for how this app shows them and is not a party to their publication."
 
     override val whereToCheck = "Where should we check the weather?"
     override val searchPlace = "Search for a place"
@@ -178,7 +178,7 @@ object EnglishTexts : Texts {
     override val motionOffBySystem = "Motion is off because of your device settings."
     override val warningsCard = "Warnings"
     override val warningsDisclaimer =
-        "Source: Israel Meteorological Service (IMS). IMS is not responsible for how this app shows the data and does not guarantee its availability. The IMS website has the official text."
+        "Source: Israel Meteorological Service (IMS). IMS is not responsible for how this app shows the data, is not a party to its publication, and does not guarantee its availability. The IMS website has the official text."
     override val toSource = "Visit source"
     override val forecastCredit = "Forecast, models and search"
     override val airCredit = "Air quality and dust"
