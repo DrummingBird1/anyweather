@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7cc4ff"/><stop offset="1" stop-color="#3b4cc0"/></linearGradient></defs><rect x="18" y="18" width="72" height="72" rx="18" fill="url(#g)"/><path fill="#ffd35c" d="M65,40 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0"/><path fill="#fff" d="M41,69 a12,12 0 0,1 -1,-24 a16,16 0 0,1 31,4 a10.5,10.5 0 0,1 -2,20 z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8AD3FF"/><stop offset=".55" stop-color="#4F7FE0"/><stop offset="1" stop-color="#2F3AA8"/></linearGradient>
+<radialGradient id="glow" cx="65" cy="40" r="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF1BF" stop-opacity=".40"/><stop offset="1" stop-color="#FFF1BF" stop-opacity="0"/></radialGradient>
+<radialGradient id="sun" cx="61" cy="36" r="16" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFE98A"/><stop offset="1" stop-color="#FFB940"/></radialGradient>
+<linearGradient id="cloud" x1="0" y1="38" x2="0" y2="70" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".7" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE6FA"/></linearGradient>
+</defs><clipPath id="r"><rect x="18" y="18" width="72" height="72" rx="18"/></clipPath><g clip-path="url(#r)"><rect x="18" y="18" width="72" height="72" fill="url(#sky)"/><circle cx="65" cy="40" r="34" fill="url(#glow)"/>
+
+<path d="M53,40 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0 z" fill="url(#sun)"/>
+<path d="M28,61 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 z M37,52 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 z M55,59 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 z M37,60 v10 h29 v-10 z" fill="#1C2470" fill-opacity=".22" transform="translate(0 2.5)"/>
+<path d="M28,61 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 z M37,52 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 z M55,59 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0 z M37,60 v10 h29 v-10 z" fill="url(#cloud)"/></g></svg>

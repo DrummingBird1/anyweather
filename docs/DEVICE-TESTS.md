@@ -32,15 +32,19 @@ Samsung Galaxy SM-S936B, Android 17 (API 37), Hebrew system language. Release AP
 | No network (app blocked with the OEM firewall chain, since airplane mode drops wireless adb) | Passed. "No connection to the forecast source. Showing the last saved forecast." |
 | Web app in Chrome on the phone: load, search Haifa, forecast | Passed |
 | `/privacy.html` and `/privacy-en.html` on the live web app | Passed (307 to `/privacy` and `/privacy-en`, then 200) |
+| Search with the Hebrew keyboard (Samsung Keyboard, Hebrew layout): typed "אילת" | Passed. Eilat, Southern District, Israel is the result |
+| TalkBack on: accessibility tree of the home screen | Passed. Top buttons have text labels (place and update time, Cities, Refresh); weather icons have descriptions ("גשם", "מעונן"); TalkBack focuses the first button |
+| Web app: install from Chrome (menu, "Install") | Passed. Installed as a WebAPK; opens standalone from the launcher, no address bar |
+| Web app opened from the home screen with no network (Chrome blocked with the OEM firewall chain, then force-stopped) | Passed. Opens with the last saved forecast; Refresh shows "No connection to the forecast source. Showing the last saved forecast." |
 
 Minor notes (not blocking):
 - The current condition at the top said rain while the "now" cell of the hourly row showed cloud without rain.
-- Hebrew typing was not tested: adb cannot type Hebrew, so search was tested with an English query.
+- adb-injected swipes do not reach TalkBack as gestures, so moving item by item and hearing the speech was not checked.
+- Chrome's install banner closed without installing on the first tap; installing from the menu worked.
+- After the web app was opened offline, the header still said "updated now" for the saved forecast (it had been saved a minute earlier).
 
 ## Not tested (no device or tool available)
-API 26 device, TalkBack, Hebrew keyboard search on a phone, PWA install on a phone and offline launch from the home screen, Safari and iOS, service-worker update from an older version, Huawei and other non-Google devices, Lighthouse, F-Droid server build (`fdroid build`), Shabbat times on screen for `Asia/Hebron`.
+API 26 device, a full TalkBack pass by ear, Safari and iOS, service-worker update from an older version, Huawei and other non-Google devices, Lighthouse, F-Droid server build (`fdroid build`), Shabbat times on screen for `Asia/Hebron`.
 
-## Left for a manual pass on a phone (about 5 minutes)
-1. Turn on TalkBack and move through the home screen: each button says what it does, temperatures are read with a unit.
-2. Search a place with the Hebrew keyboard.
-3. In Chrome, install the web version to the home screen, open it once, then open it again in airplane mode.
+## Left for a manual pass on a phone (about 3 minutes)
+1. With TalkBack on, swipe through the home screen by hand and listen: each button says what it does, and temperatures are read with a unit.

@@ -54,7 +54,7 @@ AppGallery Connect (developer verification required). The app has no GMS or HMS 
 Xiaomi: developer account at global-developers (verification). Aptoide: the Aptoide Connect developer account. Both take the APK, icon, screenshots and descriptions above.
 
 ## Checklist before pressing "submit" on any store
-- [ ] Logo approved (`docs/store/graphics/icon-512.png`). Replacing it means replacing files only.
+- [x] Logo approved on 2026-12-03 (`docs/store/graphics/icon-512.png`).
 
 - [ ] Current IMS terms of use checked (needed only for the warnings feature).
-- [ ] Decide whether the project's upload key is acceptable as the APK signing key (see `docs/HANDOFF-LAUNCH.md`).
+- [x] One signing key for every store: the project key (decided 2026-12-03, see `docs/HANDOFF-LAUNCH.md`).
