@@ -17,7 +17,7 @@ Common data for every form (identical across stores):
 - Data collected by the app itself: none, no account, no analytics. Approximate location is read only after the user asks, rounded to about 1 km, and sent to Open-Meteo and (in Israel) Hebcal to get a forecast. Search text goes to Open-Meteo. Nothing is stored on a server operated by the project. All traffic is HTTPS.
 - Permissions: `ACCESS_COARSE_LOCATION`, `INTERNET`. Privacy policy: `webApp/src/wasmJsMain/resources/privacy.html` (he) and `privacy-en.html`, to be hosted with the web app at `https://<host>/privacy-en.html`.
 - Source: https://github.com/DrummingBird1/anyweather (license Apache-2.0). The repository is public.
-- Not tested: Safari/iOS (no device), a physical Android phone (see `docs/DEVICE-TESTS.md`).
+- Tested on a physical Android 17 phone on 2026-12-03. Not tested: Safari/iOS (no device), TalkBack, an API 26 device (see `docs/DEVICE-TESTS.md`).
 
 ## 1. Web (first)
 0. Already live without Worker: https://anyweather.idan062.workers.dev (upload of `anyweather-web-0.1.0.zip` content, Cloudflare Workers static assets).

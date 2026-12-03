@@ -13,4 +13,4 @@
 5. **F-Droid and IzzyOnDroid**: submit merge request / issue as in `docs/distribution/README.md` (account on GitLab; F-Droid tools were not available to run `fdroid build` here).
 6. **Other stores** (Amazon, Samsung, Huawei, Xiaomi, Aptoide): developer accounts and uploads (identity checks, sometimes fees, are yours).
 7. **Signing key**: the APK uses the key created for Google Play. Decide whether to keep it for other stores.
-8. **Real phone test**: `docs/DEVICE-TESTS.md`.
+8. **Real phone test**: done on 2026-12-03 (Android 17), all checks passed. Left: TalkBack, Hebrew keyboard search and installing the web app on a phone (`docs/DEVICE-TESTS.md`).

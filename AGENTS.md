@@ -50,7 +50,7 @@ Requires JDK 21 and the Android SDK (its path goes in `local.properties`, which 
 - The web app is live on Cloudflare. The IMS warnings Worker is not deployed yet; deploying it needs the owner's account and approval (`worker/README.md`).
 - Play materials, signing and building the `.aab`: `docs/store/README.md`. Launch preparation: `docs/distribution/README.md` and `docs/HANDOFF-LAUNCH.md`. What is left needs the owner's accounts and approvals.
 - `applicationId`: `io.github.drummingbird1.anyweather` (chosen 2026-11-28). The code package stays `app.anyweather`.
-- Open: logo approval, the current wording of the IMS terms, tests on a real phone and in Safari.
+- Open: logo approval, TalkBack, and tests in Safari. The IMS terms were checked on 2026-12-03 and allow the warnings relay; a real phone test passed the same day (`docs/DEVICE-TESTS.md`).
 
 ## Project rules
 
