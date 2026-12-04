@@ -28,6 +28,7 @@ Common data for every form (identical across stores):
 
 ## 2. F-Droid
 Prerequisites (met): public repository, tag `v0.1.0` pushed.
+Ready-to-paste merge request text and steps: `SUBMISSIONS.md`.
 1. Fork https://gitlab.com/fdroid/fdroiddata, copy `docs/fdroid/io.github.drummingbird1.anyweather.yml` to `metadata/io.github.drummingbird1.anyweather.yml`.
 2. Run `fdroid lint` and `fdroid build -v -l io.github.drummingbird1.anyweather` if the F-Droid server tools are installed (not run here: not installed).
 3. Open a merge request titled "New app: AnyWeather". Mention: Apache-2.0, no tracking, no non-free network services beyond public weather APIs (Open-Meteo, Hebcal, GeoNames) which are anti-features-free but may be considered "NonFreeNet" by reviewers; be ready to add `AntiFeatures: NonFreeNet` if they ask.
@@ -35,7 +36,8 @@ Prerequisites (met): public repository, tag `v0.1.0` pushed.
 F-Droid signs with its own key. An APK signed with the project key (GitHub, other stores) cannot be updated over an F-Droid install and vice versa. Say this in the release notes.
 
 ## 3. IzzyOnDroid
-Prerequisites: public repository, a GitHub Release with the signed APK attached.
+Prerequisites (met): public repository, a GitHub Release with the signed APK attached.
+Ready-to-paste issue text: `SUBMISSIONS.md`.
 Open an issue/MR at https://gitlab.com/IzzyOnDroid/repo asking to add the app, pointing to the repo and release. Metadata comes from `fastlane/metadata`.
 
 ## 4. GitHub Releases and Obtainium
