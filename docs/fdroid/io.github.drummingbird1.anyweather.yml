@@ -16,6 +16,8 @@ Builds:
     versionCode: 1
     commit: 60bbb738cd852b64742e383ed9f8306e19a894c2
     subdir: androidApp
+    rm:
+      - worker
     gradle:
       - yes
     output: build/outputs/apk/release/androidApp-release-unsigned.apk
