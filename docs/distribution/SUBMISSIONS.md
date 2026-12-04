@@ -46,9 +46,9 @@ times in Israel, and the last forecast kept offline.
   Hebcal Shabbat API (CC BY 4.0). No tracking, no account, no API keys.
 * Fastlane metadata (en-US, he) with icon, feature graphic and screenshots is
   in the repository.
-* The build runs from the androidApp subdir. The prebuild lowers compileSdk
-  from 37 to 36 in case the build server does not have platform 37; the
-  targetSdk is 36 either way.
+* The build runs from the androidApp subdir with compileSdk 37 and
+  targetSdk 36. The worker/ folder (a separate web service) is removed
+  before the build.
 * Updates: tags in the form v<versionName>.
 ```
 

@@ -32,7 +32,7 @@ Ready-to-paste merge request text and steps: `SUBMISSIONS.md`.
 1. Fork https://gitlab.com/fdroid/fdroiddata, copy `docs/fdroid/io.github.drummingbird1.anyweather.yml` to `metadata/io.github.drummingbird1.anyweather.yml`.
 2. Run `fdroid lint` and `fdroid build -v -l io.github.drummingbird1.anyweather` if the F-Droid server tools are installed (not run here: not installed).
 3. Open a merge request titled "New app: AnyWeather". Mention: Apache-2.0, no tracking, no non-free network services beyond public weather APIs (Open-Meteo, Hebcal, GeoNames) which are anti-features-free but may be considered "NonFreeNet" by reviewers; be ready to add `AntiFeatures: NonFreeNet` if they ask.
-4. The recipe's `prebuild` lowers `compileSdk` to 36 for the F-Droid build server; confirm the build still passes there.
+4. Submitted as fdroid/fdroiddata!60564. The recipe keeps `compileSdk` 37: the Compose libraries require it, and the build server installs the platform itself. It removes `worker/` before the scan (that folder has a `package.json` without a lock file).
 F-Droid signs with its own key. An APK signed with the project key (GitHub, other stores) cannot be updated over an F-Droid install and vice versa. Say this in the release notes.
 
 ## 3. IzzyOnDroid
