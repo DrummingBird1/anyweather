@@ -1,6 +1,6 @@
 # Store submission texts
 
-Ready-to-paste texts for F-Droid, version 0.1.0 (`versionCode` 1, tag `v0.1.0`, commit `60bbb738cd852b64742e383ed9f8306e19a894c2`). The F-Droid merge request was sent from the owner's GitLab account as fdroid/fdroiddata!60564 on 2026-12-04.
+Ready-to-paste texts for F-Droid, version 0.1.0 (`versionCode` 1, tag `v0.1.0`, commit `60bbb738cd852b64742e383ed9f8306e19a894c2`). The F-Droid merge request was sent from the owner's GitLab account as fdroid/fdroiddata!60564 on 2026-12-04. It was closed the same day because F-Droid requires more than 3 months of maintenance; resubmit from about 2027-01-23 with the then-current version and commit.
 
 ## Facts
 
