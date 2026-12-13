@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 Fixed: the "Now" cell in the hourly row could show a different sky and temperature than the top of the screen.
 
 ## 0.1.0
