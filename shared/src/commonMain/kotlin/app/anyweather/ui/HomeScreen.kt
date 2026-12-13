@@ -155,14 +155,16 @@ fun HomeScreen(
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 weather.hoursFrom(now, 48).forEachIndexed { index, hour ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                        // The first cell repeats the header, which may come from "current" rather than the hourly forecast.
+                        val shown = conditions.takeIf { index == 0 }
                         val label = when {
                             index == 0 -> texts.now
                             clockOf(hour.time) == "00:00" -> dayLabel(dateOf(hour.time), today, texts)
                             else -> clockOf(hour.time)
                         }
                         Text(label, style = MaterialTheme.typography.labelMedium, color = Muted)
-                        WeatherIcon(skyKind(hour.code), hour.isDay, 28.dp, Modifier.padding(vertical = 4.dp))
-                        Text(degrees(hour.temp), fontWeight = FontWeight.Bold, color = Color.White)
+                        WeatherIcon(shown?.kind ?: skyKind(hour.code), shown?.isDay ?: hour.isDay, 28.dp, Modifier.padding(vertical = 4.dp))
+                        Text(degrees(shown?.temp ?: hour.temp), fontWeight = FontWeight.Bold, color = Color.White)
                         val chance = hour.precipProbability ?: 0
                         Text(if (chance >= 20) "$chance%" else " ", style = MaterialTheme.typography.labelSmall, color = Color(0xFF9FD2FF))
                     }
