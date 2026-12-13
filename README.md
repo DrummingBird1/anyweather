@@ -1,21 +1,25 @@
-# anyweather
+# AnyWeather
 
-AnyWeather היא אפליקציית מזג אוויר בעברית ובאנגלית לאנדרואיד ולווב, בפיתוח. מוצגות תחזית, המלצות ליום, השוואה בין ארבעה מודלים, איכות אוויר וזמני שבת. אזהרות השמ"ט נבנו ופועלות מול שירות תיווך מקומי; עד שהוא ייפרס, גרסה להפצה לא מציגה אזהרות.
+[עברית](README.he.md)
 
-- התוכנית: [docs/PLAN.md](docs/PLAN.md)
-- ממצאים: [שלב 0](docs/STAGE0.md), [שלבים 2 ו־3](docs/STAGE2-3.md), [שלב 4](docs/STAGE4.md), [שלב 5](docs/STAGE5.md), [אנגלית](docs/ENGLISH.md)
-- נכסים ורישיונות: [ASSETS.md](ASSETS.md)
+A free weather app in Hebrew and English for Android and the web, still in development. Version 0.1.0 is on [GitHub Releases](https://github.com/DrummingBird1/anyweather/releases).
 
-## בנייה
+It shows the forecast, daily advice, a comparison of four weather models, air quality and Shabbat times. Official Israel Meteorological Service (IMS) warnings are built and work against a local relay service; until that service is deployed, distributed builds show no warnings.
 
-נדרשים JDK 21 ו־Android SDK עם פלטפורמה 37.
+- What comes next: [ROADMAP.md](ROADMAP.md). Changes: [CHANGELOG.md](CHANGELOG.md)
+- Plan and findings (in Hebrew): [plan](docs/PLAN.md), [stage 0](docs/STAGE0.md), [stages 2-3](docs/STAGE2-3.md), [stage 4](docs/STAGE4.md), [stage 5](docs/STAGE5.md), [English version](docs/ENGLISH.md)
+- Assets and their licenses: [ASSETS.md](ASSETS.md)
+
+## Build
+
+Requires JDK 21 and the Android SDK with platform 37.
 
 ```bash
 ./gradlew :shared:testAndroidHostTest :androidApp:assembleDebug :webApp:wasmJsBrowserDistribution
 ```
 
-תוצר הווב: `webApp/build/dist/wasmJs/productionExecutable`.
+The web build is written to `webApp/build/dist/wasmJs/productionExecutable`.
 
-## רישיון
+## License
 
-הקוד תחת [Apache License 2.0](LICENSE). זכויות היוצרים רשומות על Solvaris. רישיונות הגופנים נפרדים, ב־[ASSETS.md](ASSETS.md).
+The code is under the [Apache License 2.0](LICENSE). Copyright is held by Solvaris. The fonts have their own licenses, listed in [ASSETS.md](ASSETS.md).

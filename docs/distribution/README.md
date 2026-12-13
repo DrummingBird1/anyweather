@@ -63,5 +63,5 @@ Aptoide status 2026-12-04: a draft for `io.github.drummingbird1.anyweather` exis
 ## Checklist before pressing "submit" on any store
 - [x] Logo approved on 2026-12-03 (`docs/store/graphics/icon-512.png`).
 
-- [ ] Current IMS terms of use checked (needed only for the warnings feature).
+- [x] IMS terms of use checked on 2026-12-03: they allow the warnings relay, with source credit, a disclaimer and a statement that IMS is not a party to the publication.
 - [x] One signing key for every store: the project key (decided 2026-12-03, see `docs/HANDOFF-LAUNCH.md`).
