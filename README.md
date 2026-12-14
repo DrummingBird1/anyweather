@@ -24,4 +24,4 @@ The web build is written to `webApp/build/dist/wasmJs/productionExecutable`.
 
 The code is under the [Apache License 2.0](LICENSE). Copyright is held by Solvaris. The fonts have their own licenses, listed in [ASSETS.md](ASSETS.md).
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

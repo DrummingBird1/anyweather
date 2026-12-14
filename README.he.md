@@ -22,4 +22,4 @@ AnyWeather היא אפליקציית מזג אוויר בעברית ובאנגל
 
 הקוד תחת [Apache License 2.0](LICENSE). זכויות היוצרים רשומות על Solvaris. רישיונות הגופנים נפרדים, ב־[ASSETS.md](ASSETS.md).
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.vercel.app/he/)
+נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
