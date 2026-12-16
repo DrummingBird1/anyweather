@@ -197,4 +197,6 @@ object EnglishTexts : Texts {
     override val apacheLink = "Read Apache 2.0"
     override val showFontLicence = "Show the font licence"
     override val hideFontLicence = "Hide the font licence"
+    override val bySolvaris = "by Solvaris"
+    override val solvarisUrl = "https://solvaris-website.pages.dev/projects/anyweather/"
 }

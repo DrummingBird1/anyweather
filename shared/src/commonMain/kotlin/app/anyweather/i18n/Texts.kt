@@ -169,6 +169,10 @@ interface Texts {
     val apacheLink: String
     val showFontLicence: String
     val hideFontLicence: String
+
+    // The maker's name is not translated.
+    val bySolvaris: String
+    val solvarisUrl: String
 }
 
 fun textsFor(language: Language): Texts = when (language) {
