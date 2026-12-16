@@ -196,4 +196,6 @@ object HebrewTexts : Texts {
     override val apacheLink = "לנוסח Apache 2.0"
     override val showFontLicence = "לנוסח רישיון הגופנים"
     override val hideFontLicence = "להסתיר את רישיון הגופנים"
+    override val bySolvaris = "by Solvaris"
+    override val solvarisUrl = "https://solvaris-website.pages.dev/he/projects/anyweather/"
 }

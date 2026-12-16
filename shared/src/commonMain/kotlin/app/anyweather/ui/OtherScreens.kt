@@ -351,5 +351,6 @@ fun AboutScreen(
             }
         }
         LicencesCard()
+        TextButton(onClick = { uri.openUri(texts.solvarisUrl) }) { Text(texts.bySolvaris, color = Accent) }
     }
 }

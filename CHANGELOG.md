@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+Added: a "by Solvaris" link at the bottom of the sources and settings screen.
+
 ## 0.1.1
 Fixed: the "Now" cell in the hourly row could show a different sky and temperature than the top of the screen.
 
