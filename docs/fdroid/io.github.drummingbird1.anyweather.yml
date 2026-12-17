@@ -2,14 +2,14 @@ Categories:
   - Weather
 License: Apache-2.0
 AuthorName: Solvaris
-SourceCode: https://github.com/DrummingBird1/anyweather
-IssueTracker: https://github.com/DrummingBird1/anyweather/issues
-Changelog: https://github.com/DrummingBird1/anyweather/blob/HEAD/CHANGELOG.md
+SourceCode: https://github.com/solvaris-studio/anyweather
+IssueTracker: https://github.com/solvaris-studio/anyweather/issues
+Changelog: https://github.com/solvaris-studio/anyweather/blob/HEAD/CHANGELOG.md
 
 AutoName: AnyWeather
 
 RepoType: git
-Repo: https://github.com/DrummingBird1/anyweather.git
+Repo: https://github.com/solvaris-studio/anyweather.git
 
 Builds:
   - versionName: 0.1.0

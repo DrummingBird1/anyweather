@@ -2,7 +2,7 @@
 
 [עברית](README.he.md)
 
-A free weather app in Hebrew and English for Android and the web, still in development. Version 0.1.0 is on [GitHub Releases](https://github.com/DrummingBird1/anyweather/releases).
+A free weather app in Hebrew and English for Android and the web, still in development. Version 0.1.0 is on [GitHub Releases](https://github.com/solvaris-studio/anyweather/releases).
 
 It shows the forecast, daily advice, a comparison of four weather models, air quality and Shabbat times. Official Israel Meteorological Service (IMS) warnings are built and work against a local relay service; until that service is deployed, distributed builds show no warnings.
 

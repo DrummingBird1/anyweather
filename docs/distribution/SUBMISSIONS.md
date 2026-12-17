@@ -4,8 +4,8 @@ Ready-to-paste texts for F-Droid, version 0.1.0 (`versionCode` 1, tag `v0.1.0`, 
 
 ## Facts
 
-- Source: https://github.com/DrummingBird1/anyweather (Apache-2.0)
-- Release with the signed APK: https://github.com/DrummingBird1/anyweather/releases/tag/v0.1.0
+- Source: https://github.com/solvaris-studio/anyweather (Apache-2.0)
+- Release with the signed APK: https://github.com/solvaris-studio/anyweather/releases/tag/v0.1.0
 - Package name: `io.github.drummingbird1.anyweather`
 - Signing certificate SHA-256: `6a69eb5f35ff728a8990f897966fa2f7c937ee1bec84127327d880c4941422ea`
 - Metadata, icon, feature graphic and screenshots: `fastlane/metadata/android/{en-US,he}`
@@ -38,7 +38,7 @@ will dry outside. Four weather models (ECMWF, ICON, GFS, UKMO) can be compared
 in a chart and a table. Also air quality, dust and UV, Shabbat and holiday
 times in Israel, and the last forecast kept offline.
 
-* Source: https://github.com/DrummingBird1/anyweather (Apache-2.0)
+* Source: https://github.com/solvaris-studio/anyweather (Apache-2.0)
 * I am the developer.
 * No proprietary dependencies: AndroidX, Compose Multiplatform, Ktor (OkHttp),
   kotlinx. Repositories: Google Maven and Maven Central only.

@@ -62,7 +62,7 @@ Requires JDK 21 and the Android SDK (its path goes in `local.properties`, which 
 
 ## Repository
 
-- Public on GitHub (`DrummingBird1/anyweather`), licensed under Apache-2.0 (`LICENSE`). Everything tracked is visible to everyone.
+- Public on GitHub (`solvaris-studio/anyweather`), licensed under Apache-2.0 (`LICENSE`). Everything tracked is visible to everyone.
 - Secrets and `.env` stay local and never go into git.
 - Large binaries (archives, video, audio, executables) are not committed. If one is part of the project, decide on LFS or external storage first.
 - Do not push or create remotes without explicit approval.
